@@ -104,9 +104,10 @@
   # which do install theirs - so nothing fetches it and nvim-lint reports
   # "error running statix" on every .nix buffer. nixpkgs has it prebuilt.
   { name = "statix"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
-  # CSD3: nvim's `nil` from here, not mason's cargo build (a login node's CPU
-  # watchdog kills it, and mason's dir is per node there). See plugins/nix.lua.
+  # CSD3: these from Nix, not mason: nil is a cargo build there, and mason's
+  # stylua needs glibc 2.33 (Rocky 8 has 2.28). See nvim's plugins/csd3.lua.
   { name = "nil"; scope = "basic"; platform = [ "csd3" ]; updatePolicy = "stable"; }
+  { name = "stylua"; scope = "basic"; platform = [ "csd3" ]; updatePolicy = "stable"; }
 
   # Blockchain dev tools, installed only when .env has BLOCKCHAIN_DEV=true.
   # foundry is one derivation, four binaries: forge, cast, anvil, chisel.
