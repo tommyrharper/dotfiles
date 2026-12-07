@@ -22,7 +22,6 @@ On macOS:
 - Shell (zsh, aliases, starship prompt)
 - Neovim ([LazyVim](https://www.lazyvim.org/)) and WezTerm, both on the rose-pine moon theme
 - Agent configs (Claude, Codex, opencode all share one AGENTS.md)
-- Optional Pi theme, local extensions, settings/model overrides, and two pinned third-party packages
 
 Ubuntu gets the shared shell, CLI packages, prompt, git, and symlinked dotfiles. See "Ubuntu setup".
 
@@ -165,7 +164,7 @@ This repo is mine. Review these before you run `bootstrap.sh`:
 Every machine picks one profile, and `bootstrap.sh` and `rebuild.sh` both refuse to run until it has. Set `DOTFILES_SETUP` in `.env` to one of:
 
 - `personal` - the full setup: `scope = "personal"` formulae and GUI casks on macOS (Slack, Discord, Notion, Figma, ...) on top of the shared dev tooling, plus the full TeX Live scheme.
-- `basic` - dev tooling only, the sensible choice on a server: no personal formulae or casks, minimal TeX Live (`pdflatex`/`xelatex`).
+- `basic` - dev tooling only, the sensible choice on a server: no personal formulae or casks, minimal TeX Live (`pdflatex` only).
 
 `BLOCKCHAIN_DEV=true` in the same file adds the `scope = "blockchain"` tools (foundry, echidna, solc-select, tenderly) on top of either profile; it defaults to `false`.
 
@@ -288,7 +287,7 @@ The invariant that keeps the two paths aligned: installer selection depends on `
 - `home.nix` - user-level config for both platforms: shell, packages, prompt, symlinks. Platform-specific bits branch on `pkgs.stdenv.isDarwin`.
 - `rebuild.sh` - re-applies the config after the first switch.
 - `home/` - the actual config files that get symlinked into place.
-- `agent-capabilities.toml` / `agent-capabilities.sh` - declares and syncs agent skills, plugins, and Pi extras.
+- `agent-capabilities.toml` / `agent-capabilities.sh` - declares and syncs agent skills and plugins.
 
 ## How the symlinks work
 
@@ -296,47 +295,15 @@ The files under `home/` are the real files: editing them here is editing your li
 `home.nix` uses `mkOutOfStoreSymlink` to point paths like `~/.config/nvim` straight at this repo, so the two never drift.
 Run `./rebuild.sh` only when you change something that isn't a symlinked file, like a package list or a system default.
 
-## Optional Pi configuration
+## Agent capabilities (skills, plugins)
 
-Pi is an opt-in CLI, not a dependency this repository vendors. The CLI is selected through `tools.nix` like everything else; install it from its owner with the [official Pi instructions](https://pi.dev) if you adapt only this config. [Pi Launcher](https://github.com/kunchenguid/homebrew-tap) is also optional and installed separately:
-
-```sh
-brew install --cask kunchenguid/tap/pi-launcher
-```
-
-Home Manager owns exactly two Pi directories, `~/.pi/agent/themes` and `~/.pi/agent/extensions`, plus `models.json` and `settings.json` as individual files. The extensions directory is for public, repository-authored extensions only; third-party package code never belongs there. Run `/reload` after editing one. The `rose-pine-moon` theme was authored clean-room from the public [Rosé Pine Moon palette](https://rosepinetheme.com/palette) and Pi's public theme schema.
-
-Home Manager deliberately does not manage `~/.pi/agent` itself, or Pi authentication, sessions, trust decisions, caches, or package trees. The model overrides carry no credentials, choose no default model, and only take effect once you authenticate Pi yourself.
-
-### Pi Calm
-
-`home/.pi/agent/extensions/calm` is a standalone local extension, auto-loaded through the existing extensions-directory link. `/calm` toggles a conversation-only presentation mode, off by default, stored in `~/.pi/agent/calm` rather than in this repository. Adapted from Firstmate under the bundled MIT license, with no imports of or runtime dependency on it.
-
-When enabled, Calm hides collapsed thinking and the call/result shells for Pi's seven built-in tools without leaving blank transcript rows, and replaces the working row with a two-line animated widget. `/calm` restores stock rendering and preserves your Ctrl+O tool-expansion choice.
-
-Calm never changes prompts, tool execution, model context, session data, or ordering; `/share` and `/export` use the complete stock transcript. Custom tools, images, and unsupported transcript classes stay visible, because Pi has no safe general-purpose transcript filter. If a future Pi release drops the rendering seam it hooks, Calm logs one diagnostic and disables only that adapter.
-
-### Pinned third-party Pi packages
-
-`settings.json` declares two, both as immutable pins so Pi never moves them during package updates:
-
-- `npm:@ryan_nookpi/pi-extension-codex-fast-mode@0.2.6`
-- `git:github.com/algal/pi-openai-server-compaction@c6d593087709e9481223dc6c6c2269b371b5e055`
-
-**Both execute with your full user permissions and must be trusted like any other executable code.** The compaction package is experimental, sends the relevant OpenAI compaction and continuity data to OpenAI, and upstream declares the stale peer range `>=0.80.9 <0.81.0`; this exact ref was locally proven to load and perform remote compaction on Pi 0.82.0, which is not a guarantee for any other Pi version or package ref. Updating either one requires a new source, a security audit, and an explicit pin change in `home/.pi/agent/settings.json`.
-
-On Pi 0.82.0 these install automatically at startup; no one-time command is needed. Pi keeps the downloaded trees in its own unmanaged `~/.pi/agent/npm` and `~/.pi/agent/git` directories.
-
-## Agent capabilities (skills, plugins, Pi extras)
-
-`agent-capabilities.toml` is the repo-tracked source of truth for the skills, Claude Code plugins, and repo-authored Pi extras this setup expects across Codex, Claude Code, Pi, and opencode. It declares desired state only: no hand-rolled package manager, and it never touches runtime, cache, or plugin internals. It drives each ecosystem's own mechanism:
+`agent-capabilities.toml` is the repo-tracked source of truth for the skills and Claude Code plugins this setup expects across Codex, Claude Code, and opencode. It declares desired state only: no hand-rolled package manager, and it never touches runtime, cache, or plugin internals. It drives each ecosystem's own mechanism:
 
 - **Skills** (`kind = "skill"`) install through the [`skills` CLI](https://skills.sh). `source = "owner/repo"` is a package spec; `source = "local"` marks a skill with no reproducible remote source, declared for visibility but always reported as `manual-action-required`.
 - **Claude Code plugins** (`kind = "plugin"`) install through `claude plugin marketplace add` then `claude plugin install <name>@<marketplace>`. Codex has equivalent commands but nothing seeded.
-- **Pi extras** (`kind = "pi-extension"` / `"pi-theme"`) are listed for visibility only; Home Manager owns them, so sync no-ops and points at `./rebuild.sh`.
 - **opencode** discovers skills from `~/.claude/skills` and `~/.agents/skills` and has no plugin marketplace, so an opencode target is satisfied once the Codex or Claude Code copy is in place.
 
-Manifest fields: `name`, `kind`, `source`, optional `path` (defaults to `"."`, only for Pi extras), `targets` (subset of `codex`/`claude`/`opencode`/`pi`), and `id` (plugin only).
+Manifest fields: `name`, `kind`, `source`, `targets` (subset of `codex`/`claude`/`opencode`), and `id` (plugin only).
 
 ```sh
 ./agent-capabilities.sh check              # honest drift report (read-only)

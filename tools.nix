@@ -22,9 +22,6 @@
   # - cursor-agent: cursor.com/install drops the `agent` launcher into
   #   ~/.local/bin and relies on that directory being on PATH, which this
   #   activation script already guarantees.
-  # - pi-coding-agent: pi.dev/install.sh only prompts to install Node.js
-  #   itself when Node isn't already on $PATH; with pkgs.nodejs present it
-  #   detects no tty and proceeds via plain `npm install -g`.
   # nativeInstallBinName: the launcher binary these two installers actually
   # produce in ~/.local/bin differs from the tools.nix entry name (upstream
   # naming, not ours) - home.nix's "already installed" skip check needs the
@@ -36,7 +33,6 @@
   # skills has no install.sh upstream at all - just the npm package of the
   # same name - so it uses nativeInstallNpmPackage instead of nativeInstallUrl.
   { name = "skills"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "skills"; }
-  { name = "pi-coding-agent"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallUrl = "https://pi.dev/install.sh"; nativeInstallBinName = "pi"; }
   # gnhf's homebrew-core formula depends on node like the others above (via
   # Homebrew's own dependency resolution); its own npm package of the same
   # name (bin: gnhf) covers Ubuntu the same way skills does.
@@ -119,6 +115,7 @@
 
   # Stable CLI tooling only personal machines need, but not OS-specific.
   { name = "ffmpeg"; scope = "personal"; platform = "all"; updatePolicy = "stable"; }
+  { name = "yt-dlp"; scope = "personal"; platform = "all"; updatePolicy = "stable"; }
   { name = "lcov"; scope = "personal"; platform = "all"; updatePolicy = "stable"; }
   { name = "tdf"; scope = "personal"; platform = "all"; updatePolicy = "stable"; }
   # nixpkgs ships this under the "libusb1" attribute.

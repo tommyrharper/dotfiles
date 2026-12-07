@@ -95,12 +95,11 @@ if [ "$PLATFORM" = darwin ]; then
   sudo git config -f /etc/gitconfig --get-all safe.directory 2>/dev/null | grep -qx "$DIR" \
     || sudo git config -f /etc/gitconfig --add safe.directory "$DIR"
 
-  echo "==> Step 4: first darwin-rebuild switch (pinned to nix-darwin-26.05)"
+  echo "==> Step 4: first darwin-rebuild switch"
   # darwin-rebuild doesn't exist yet on a fresh machine, so run it straight
   # from the flake this once. After this, rebuild.sh works normally.
-  # This fetches the darwin-rebuild tool from the nix-darwin-26.05 release branch,
-  # not the exact flake.lock revision. The system config it applies is still pinned
-  # by this repo's flake.lock.
+  # --inputs-from takes nix-darwin from this repo's flake.lock, so the release
+  # is pinned only in flake.nix.
   # sudo resets PATH to a secure default that excludes /nix/.../bin, so a
   # freshly installed `nix` would not be found under sudo even though it's
   # on PATH here. Resolve the absolute path first and invoke that instead.
@@ -115,20 +114,21 @@ if [ "$PLATFORM" = darwin ]; then
   # environment (see setup-env.sh). `sudo env` because sudo's env_reset would
   # otherwise drop the variable before nix ever evaluates.
   sudo env DOTFILES_USER="$DOTFILES_USER" \
-    "$NIX_BIN" run github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild -- \
+    "$NIX_BIN" run --inputs-from ~/.dotfiles nix-darwin#darwin-rebuild -- \
     switch --impure --flake ~/.dotfiles#"${FLAKE_HOST_LABEL}${DOTFILES_FLAKE_SUFFIX}"
   # If this still fails with "nix: command not found", open a new terminal
   # (Determinate adds nix to new shells' PATH) and re-run ./bootstrap.sh.
 else
-  echo "==> Step 3: first home-manager switch (pinned to release-26.05)"
+  echo "==> Step 3: first home-manager switch"
   # Standalone home-manager runs as the normal user - no root, no sudo, and
   # no /etc/gitconfig trust step (that step exists on macOS only because
   # darwin-rebuild runs as root). home-manager doesn't exist yet on a fresh
-  # machine, so run it straight from its own flake this once; after this,
-  # rebuild.sh calls the installed `home-manager` command directly.
+  # machine, so run it this once from the version locked in this repo's
+  # flake.lock (--inputs-from); after this, rebuild.sh calls the installed
+  # `home-manager` command directly.
   # --impure: flake.nix reads the username out of the exported DOTFILES_USER
   # (see setup-env.sh). No sudo here, so the export carries through as-is.
-  nix run github:nix-community/home-manager/release-26.05 -- \
+  nix run --inputs-from ~/.dotfiles home-manager -- \
     switch --impure --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
 
   echo "==> Step 4: make zsh the login shell"

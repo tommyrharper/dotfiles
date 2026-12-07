@@ -15,7 +15,7 @@ Every command, alias, and keybinding this dotfiles repo gives you, in one glance
 | `sudo env DOTFILES_USER=$(id -un) darwin-rebuild switch --impure --flake ~/.dotfiles#mac` | What `rebuild.sh` execs on macOS | macOS |
 | `home-manager switch --impure --flake ~/.dotfiles#<user>@<system>` | What `rebuild.sh` execs on Linux, no sudo | Linux |
 | `systemctl --user status docker` | Check the rootless Docker daemon `home.nix` runs | Linux |
-| `herdr integration install claude\|codex\|pi` | Agent hooks; `rebuild.sh` already runs this every time | Both |
+| `herdr integration install claude\|codex` | Agent hooks; `rebuild.sh` already runs this every time | Both |
 
 Manual `nix`/`darwin-rebuild`/`home-manager` invocations need `--impure` and `DOTFILES_USER` in the environment: the username comes from `.env`, not from a tracked file. `./rebuild.sh` and `./bootstrap.sh` do this for you.
 
@@ -38,14 +38,11 @@ Defined in `home.nix` `programs.zsh.shellAliases`.
 | `co` | `codex -s workspace-write -a never` | Writes in workspace, never asks |
 | `ag` | `cursor-agent --force --trust --approve-mcps --sandbox disabled` | High agency, no prompts, no sandbox |
 | `askclaude` | `claude -p --tools=""` | One-shot, no tools |
-| `askpi` | `pi --no-context-files --exclude-tools read,write,edit,bash -p` | One-shot, no tools |
 | `askcodex` | `codex exec --ephemeral --sandbox read-only` (function) | One-shot, no tools; answer only, stderr shown only on failure |
 | `askcursor` | `cursor-agent -p --mode ask --trust` | One-shot, no tools |
 | `doclaude` | `claude -p` | One-shot, full tools |
-| `dopi` | `pi -p` | One-shot, full tools |
 | `docodex` | `codex exec` | One-shot, full tools |
 | `chatclaude` | `claude --tools ""` | Interactive, no tools |
-| `chatpi` | `pi --no-context-files --exclude-tools read,write,edit,bash` | Interactive, no tools |
 | `chatcodex` | `codex --sandbox read-only --ask-for-approval never` | Interactive, no tools |
 | `chatcursor` | `cursor-agent --mode ask` | Interactive, no tools |
 
@@ -109,7 +106,6 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | `pdflatex` / `xelatex` | TeX Live; full scheme when `.env` has `DOTFILES_SETUP=personal`, otherwise basic |
 | `claude` | Claude Code |
 | `codex` | OpenAI Codex CLI |
-| `pi` | Pi coding agent |
 | `opencode` | opencode agent |
 | `herdr` | Terminal multiplexer / agent herder |
 | `skills` | Skills CLI |
@@ -264,11 +260,3 @@ Copy mode's own keys are fixed upstream: `v` or `Space` select, `y` or `Enter` c
 | `ssh <yourhost>` | Your own per-host entries | Defined in the gitignored `home/.ssh/dotfiles.config.private` (copy the `.example`); the committed repo has none |
 
 `~/.ssh/config` itself is never managed; `home.nix` only prepends `Include` lines for the two fragments above.
-
-## Agent extras
-
-| Command | What it does |
-| --- | --- |
-| `/calm` (in Pi) | Toggle the conversation-only presentation mode; off by default, choice stored in `~/.pi/agent/calm` |
-| `/reload` (in Pi) | Reload after editing a local extension or Pi resource |
-| `brew install --cask kunchenguid/tap/pi-launcher` | Optional Pi Launcher, not declared by this config |
