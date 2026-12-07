@@ -28,6 +28,8 @@
   Without it pyright (the LSP Neovim uses) type-checks against the system interpreter and reports every third-party import as missing, even though `uv sync` installed it into `.venv`.
   `venv` only fixes imports: pyright still takes the Python version from `python3` on PATH (macOS 3.9) and flags newer syntax like `int | None`, hence `pythonVersion`.
 - Make your comments and docs as short as possible.
+- When changing an MCP server's behavior, update what it tells clients (server instructions, tool descriptions) in the same change.
+  Replace or delete stale text instead of appending: it is sent on every connection, so it costs tokens forever and wrong text makes the model misreport.
 - Do not comment something in the code that the code explains. Only comment things that you can't tell from the code.
 
 ## Maintaining this file
