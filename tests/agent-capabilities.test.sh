@@ -51,13 +51,7 @@ name = "fixture-orphan-plugin"
 kind = "plugin"
 source = "acme/fixture-orphan-plugin"
 id = "fixture-orphan-plugin@acme"
-targets = ["pi"]
-
-[[capability]]
-name = "fixture-ext"
-kind = "pi-extension"
-source = "repo"
-targets = ["pi"]
+targets = ["opencode"]
 EOF
 
 # --- stub CLIs: log every call, answer canned data, never touch the network -
@@ -114,15 +108,8 @@ run_caps() {
 # --- manifest parsing ---------------------------------------------------
 
 count=$(nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile \"$FIXTURE_MANIFEST\")" | jq '.capability | length')
-[ "$count" = "5" ] || fail "expected 5 fixture capabilities, got $count"
+[ "$count" = "4" ] || fail "expected 4 fixture capabilities, got $count"
 pass "manifest parses all declared capabilities"
-
-# --- optional `path` defaults to "." ------------------------------------
-
-default_path=$(nix eval --impure --json --expr "builtins.fromTOML (builtins.readFile \"$FIXTURE_MANIFEST\")" \
-  | jq -r '.capability[] | select(.name == "fixture-ext") | .path // "."')
-[ "$default_path" = "." ] || fail "expected omitted path to default to '.', got '$default_path'"
-pass "omitted path field defaults to '.'"
 
 # --- per-target resolution: installed on codex, missing on claude -------
 
