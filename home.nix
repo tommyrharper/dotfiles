@@ -7,7 +7,7 @@ let
   # standalone Ubuntu homeConfigurations outputs (see flake.nix). Derived
   # from pkgs.stdenv rather than a passed-in flag, so each flake output gets
   # its own correct platform context automatically.
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   osLabel = if isDarwin then "macOS" else "Linux";
 
   # currentPlatform for ./tool-selection.nix: "macos" here always resolves
@@ -50,9 +50,9 @@ in
     # the font everything renders in
     nerd-fonts.hack
     # LaTeX: full scheme (all packages/engines) on personal machines to match
-    # what MacTeX used to provide; minimal scheme (just pdflatex/xelatex) on
+    # what MacTeX used to provide; minimal scheme (just pdflatex) on
     # non-personal machines (e.g. a server).
-    (if usePersonalSetup then texlive.combined.scheme-full else texlive.combined.scheme-basic)
+    (if usePersonalSetup then texliveFull else texliveBasic)
   ] ++ lib.optionals (!isDarwin) linuxNixTools
     # skills and pi-coding-agent are npm-backed CLIs (their ~/.local/bin
     # launchers shebang into `node`), so Node needs to stay on PATH after
