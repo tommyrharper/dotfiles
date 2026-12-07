@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Check/sync agent-capabilities.toml (skills, plugins, Pi extras) against the
-# real state on this machine. See README.md, "Agent capabilities".
+# Check/sync agent-capabilities.toml (skills, plugins) against the real state
+# on this machine. See README.md, "Agent capabilities".
 #
 # Never touches runtime/cache/plugin internals - only:
 #   - ~/.agents/skills, ~/.claude/skills (via the `skills` CLI)
 #   - Claude Code plugins (via `claude plugin`)
 #   - Codex plugins (via `codex plugin`)
-#   - reading (never writing) home.nix-managed Pi paths for drift checks
 #
 # Testability: every real-world path/command below is derived from $HOME and
 # $PATH, so tests run this against a fixture $HOME with stub `skills`/
@@ -29,8 +28,7 @@ check   Report declared vs installed/enabled per target and kind: missing,
 sync    Install/update declared skills and plugins via their own CLIs
         (`skills`, `claude plugin`, `codex plugin`). Idempotent. Skips (and
         reports) any target whose local content changed since the last sync,
-        unless --force is passed. Pi extras are always no-op (Home Manager
-        owns them; see ./rebuild.sh).
+        unless --force is passed.
 
 --manifest PATH   Use PATH instead of ./agent-capabilities.toml (for tests).
 --only KIND       sync only entries of this kind (skill|plugin).
@@ -221,23 +219,6 @@ run_check() {
             status="manual-action-required"; detail="no plugin CLI for target $target"
           fi
           ;;
-        pi-extension|pi-theme)
-          local repo_path="$ROOT/$(jq -r '.path // "."' <<<"$entry")"
-          local base linked
-          base="$(basename "$repo_path")"
-          if [ "$kind" = "pi-extension" ]; then
-            linked="$HOME/.pi/agent/extensions/$base"
-          else
-            linked="$HOME/.pi/agent/themes/$base"
-          fi
-          if [ ! -e "$repo_path" ]; then
-            status="declared-but-missing"; detail="missing in repo: $repo_path"
-          elif [ ! -e "$linked" ]; then
-            status="declared-but-missing"; detail="not linked at $linked (run ./rebuild.sh)"
-          else
-            status="installed"; detail="$linked"
-          fi
-          ;;
         *)
           status="manual-action-required"; detail="unknown kind: $kind"
           ;;
@@ -399,9 +380,6 @@ run_sync() {
     case "$kind" in
       skill) sync_skill "$name" "$source" "$targets_json" ;;
       plugin) sync_plugin "$name" "$source" "$id" "$targets_json" ;;
-      pi-extension|pi-theme)
-        echo "no-op: '$name' ($kind) is managed by Home Manager - run ./rebuild.sh"
-        ;;
       *) echo "manual-action-required: unknown kind '$kind' for '$name'" ;;
     esac
   done < <(jq -c '.capability[]' <<<"$manifest")
