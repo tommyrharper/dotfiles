@@ -5,6 +5,8 @@
 return {
   {
     "yetone/avante.nvim",
+    -- Not used on CSD3.
+    enabled = vim.env.DOTFILES_CSD3_INSIDE == nil,
     -- Required since avante's command rewrite; LazyVim's ai.avante extra lacks it.
     dependencies = { { "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } } },
     opts = { provider = "claude-code" },
