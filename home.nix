@@ -318,7 +318,7 @@ in
       cpath = "echo -n `pwd`|pbcopy";
       disablesleep = "sudo pmset -a disablesleep 1";
       enablesleep = "sudo pmset -a disablesleep 0";
-      csd3herdr = "herdr --remote csd3-herdr --session q1";
+      csd3herdr = "ssh-mfa --exec csd3-pinned herdr --remote csd3-pinned";
     };
   };
 
@@ -396,6 +396,8 @@ in
   home.file.".claude/settings.json" = lib.mkIf (!csd3) {
     source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
   };
+  home.file.".local/bin/ssh-mfa".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.local/bin/ssh-mfa";
 
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
