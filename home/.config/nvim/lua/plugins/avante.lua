@@ -2,11 +2,14 @@
 -- Claude and ChatGPT subscriptions are billed, not API keys. Not
 -- `auth_type = "max"`: that reuses Claude Code's OAuth client from a
 -- third-party app. Adapters come from tools.nix. <leader>ap switches to codex.
+-- Not used on CSD3. The mega.* deps are disabled by name too, or lazy.nvim
+-- drops them from lazy-lock.json there and the checkout goes dirty.
+local csd3 = vim.env.DOTFILES_CSD3_INSIDE ~= nil
+
 return {
   {
     "yetone/avante.nvim",
-    -- Not used on CSD3.
-    enabled = vim.env.DOTFILES_CSD3_INSIDE == nil,
+    enabled = not csd3,
     -- Required since avante's command rewrite; LazyVim's ai.avante extra lacks it.
     dependencies = { { "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } } },
     opts = { provider = "claude-code" },
@@ -29,4 +32,6 @@ return {
       },
     },
   },
+  { "ColinKennedy/mega.cmdparse", enabled = not csd3 },
+  { "ColinKennedy/mega.logging", enabled = not csd3 },
 }
