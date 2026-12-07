@@ -15,7 +15,8 @@ return {
       -- mappings never exist until something else loads the plugin - asking
       -- about a selection is the main reason to reach for it.
       { "<leader>aa", "<cmd>AvanteAsk<CR>", mode = { "n", "v" }, desc = "Ask Avante" },
-      { "<leader>ae", "<cmd>AvanteEdit<CR>", mode = { "n", "v" }, desc = "Edit Avante" },
+      -- using `:` instead of `<cmd>` passes the visual range
+      { "<leader>ae", ":AvanteEdit<CR>", mode = { "n", "v" }, desc = "Edit Avante" },
     },
   },
   {
