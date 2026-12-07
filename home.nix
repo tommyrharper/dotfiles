@@ -286,7 +286,7 @@ in
       cpath = "echo -n `pwd`|pbcopy";
       disablesleep = "sudo pmset -a disablesleep 1";
       enablesleep = "sudo pmset -a disablesleep 0";
-      csd3herdr = "ssh-mfa --exec csd3-pinned herdr --remote csd3-pinned --session q1";
+      csd3herdr = "ssh-mfa --exec csd3-pinned herdr --remote csd3-pinned";
     };
   };
 
