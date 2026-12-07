@@ -120,7 +120,7 @@ This repo is mine. Review these before you run `bootstrap.sh`:
 Every machine picks one profile, and `bootstrap.sh` and `rebuild.sh` both refuse to run until it has. Set `DOTFILES_SETUP` in `.env` to one of:
 
 - `personal` - the full setup: `scope = "personal"` formulae and GUI casks on macOS (Slack, Discord, Notion, Figma, ...) on top of the shared dev tooling, plus the full TeX Live scheme.
-- `basic` - dev tooling only, the sensible choice on a server: no personal formulae or casks, minimal TeX Live (`pdflatex`/`xelatex`).
+- `basic` - dev tooling only, the sensible choice on a server: no personal formulae or casks, minimal TeX Live (`pdflatex` only).
 
 `BLOCKCHAIN_DEV=true` in the same file adds the `scope = "blockchain"` tools (foundry, echidna, solc-select, tenderly) on top of either profile; it defaults to `false`.
 
