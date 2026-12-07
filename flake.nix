@@ -44,7 +44,7 @@
       #   (Slack, Discord, Notion, Figma) alongside the shared dev tooling, and
       #   selects the full TeX Live scheme (all packages/engines) on every OS;
       #   false installs dev tooling only (e.g. for a server), with the minimal
-      #   TeX Live scheme (just pdflatex/xelatex).
+      #   TeX Live scheme (just pdflatex).
       #
       # Which one a given machine gets is not decided here: it is a per-machine
       # choice living in the gitignored root .env (see .env.example), and
