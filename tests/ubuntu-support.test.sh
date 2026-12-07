@@ -174,8 +174,7 @@ test_linux_nodejs_present_for_npm_backed_native_tools() {
     echo "skip: nix not found for Linux nodejs check"
     return 0
   fi
-  # skills and pi-coding-agent are npm-backed CLIs: their ~/.local/bin
-  # launcher scripts shebang into `node`, so Node must stay on PATH after
+  # The npm-backed CLIs' ~/.local/bin launcher scripts shebang into `node`, so Node must stay on PATH after
   # install too, not just during it (unlike macOS, where the Homebrew
   # formula's own `node` dependency covers this) - see home.nix's home.packages.
   local system names
@@ -184,7 +183,7 @@ test_linux_nodejs_present_for_npm_backed_native_tools() {
       --apply 'pkgs: map (p: p.pname or p.name) pkgs' 2>/dev/null) \
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" home.packages failed to evaluate"
     assert_contains "$names" "\"nodejs\"" \
-      "homeConfigurations.\"${FLAKE_USER}@${system}\" is missing nodejs - skills and pi-coding-agent's launchers need node on PATH at runtime, not just during install"
+      "homeConfigurations.\"${FLAKE_USER}@${system}\" is missing nodejs - the npm-backed CLIs' launchers need node on PATH at runtime, not just during install"
   done
   pass "nodejs is wired into home.packages for both Linux homeConfigurations outputs"
 }
@@ -197,10 +196,8 @@ test_linux_npm_config_prefix_exported() {
   # installNativeTools exports NPM_CONFIG_PREFIX only inside its own
   # activation script, so without this every normal shell still resolves
   # `npm root -g` to the read-only /nix/store nodejs prefix instead of
-  # ~/.local/lib/node_modules where skills/gnhf/pi actually live - which is
-  # exactly how tests/pi-calm.test.sh ended up silently skipping every
-  # sub-check, and why a hand-written (unmanaged) ~/.npmrc was needed on the
-  # box. home.sessionVariables lands it in hm-session-vars.sh, which zsh
+  # ~/.local/lib/node_modules where skills/gnhf actually live.
+  # home.sessionVariables lands it in hm-session-vars.sh, which zsh
   # sources from .zshenv, so it holds for every shell after a fresh
   # bootstrap. It must stay Linux-only: macOS gets these tools via Homebrew.
   local system value names
@@ -226,14 +223,13 @@ test_linux_native_install_tools_wired() {
   # Every useNative-selected tools.nix entry that is expected to have a
   # working unattended installer, the real ~/.local/bin binary name each
   # one's installer actually produces (see tools.nix's nativeInstallBinName
-  # comment: claude-code's and pi-coding-agent's launcher names differ from
+  # comment: claude-code's and cursor-agent's launcher names differ from
   # their tools.nix entry name), and the exact dry-run line it must print.
   local expected_name_binname="claude-code claude
 codex codex
 cursor-agent agent
 herdr herdr
 skills skills
-pi-coding-agent pi
 gnhf gnhf
 opencode opencode
 no-mistakes no-mistakes
@@ -247,7 +243,6 @@ spec-kit specify"
     "Would install cursor-agent via https://cursor.com/install"
     "Would install herdr via https://herdr.dev/install.sh"
     "Would install skills via npm install -g skills"
-    "Would install pi-coding-agent via https://pi.dev/install.sh"
     "Would install gnhf via npm install -g gnhf"
     "Would install opencode via npm install -g opencode-ai"
     "Would install no-mistakes via https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh"
@@ -292,7 +287,7 @@ spec-kit specify"
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" does not put ~/.local/bin (where every native installer here places its binary) on PATH"
 
     mkdir -p "$tmp_home/.local/bin"
-    for bin_name in claude codex agent herdr skills pi gnhf opencode no-mistakes treehouse claude-agent-acp codex-acp specify; do
+    for bin_name in claude codex agent herdr skills gnhf opencode no-mistakes treehouse claude-agent-acp codex-acp specify; do
       touch "$tmp_home/.local/bin/$bin_name"
       chmod +x "$tmp_home/.local/bin/$bin_name"
     done
@@ -377,7 +372,6 @@ test_linux_archive_tools_present_for_native_installers() {
       | sed -E 's#.*curl -fsSL https://cursor\.com/install.*#:#' \
       | sed -E 's#.*curl -fsSL https://herdr\.dev/install\.sh.*#:#' \
       | sed -E 's#.*npm install -g skills.*#:#' \
-      | sed -E 's#.*curl -fsSL https://pi\.dev/install\.sh.*#:#' \
       | sed -E 's#.*npm install -g gnhf.*#:#')
 
     if [ "$system" = "$current_system" ]; then
@@ -435,7 +429,6 @@ test_linux_native_install_fault_isolation() {
       | sed -E 's#.*curl -fsSL https://cursor\.com/install.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/agent" \&\& chmod +x "$HOME/.local/bin/agent"#' \
       | sed -E 's#.*curl -fsSL https://herdr\.dev/install\.sh.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/herdr" \&\& chmod +x "$HOME/.local/bin/herdr"#' \
       | sed -E 's#.*npm install -g skills.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/skills" \&\& chmod +x "$HOME/.local/bin/skills"#' \
-      | sed -E 's#.*curl -fsSL https://pi\.dev/install\.sh.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/pi" \&\& chmod +x "$HOME/.local/bin/pi"#' \
       | sed -E 's#.*npm install -g gnhf.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/gnhf" \&\& chmod +x "$HOME/.local/bin/gnhf"#')
 
     tmp_home=$(dotfiles_test_tmproot "dotfiles-fault-isolation-$system")
@@ -450,7 +443,7 @@ test_linux_native_install_fault_isolation() {
     [ ! -e "$tmp_home/.local/bin/codex" ] \
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" fault-isolation test fixture is broken: codex's forced failure still produced a binary"
 
-    for bin in claude agent herdr skills pi gnhf; do
+    for bin in claude agent herdr skills gnhf; do
       [ -x "$tmp_home/.local/bin/$bin" ] \
         || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" installNativeTools must still install $bin when codex's install fails, got: $out"
     done
@@ -478,7 +471,7 @@ test_darwin_native_install_only_homebrewless_tools() {
   assert_contains "$data" "npm install -g @agentclientprotocol/claude-agent-acp" \
     "darwinConfigurations.mac installNativeTools must install claude-agent-acp (a Homebrew-less fast/all tool) via npm"
   # Distinctive install commands, not bare tool names: every tool's shared
-  # per-block comment text mentions "codex" and "pi-coding-agent" by name
+  # per-block comment text mentions "codex" by name
   # regardless of which tool the block is actually for (e.g. the
   # CODEX_NON_INTERACTIVE/tar explanation), so a bare-name check would
   # false-positive on no-mistakes' own block.
@@ -488,7 +481,6 @@ test_darwin_native_install_only_homebrewless_tools() {
     "https://cursor.com/install" \
     "https://herdr.dev/install.sh" \
     "npm install -g skills" \
-    "https://pi.dev/install.sh" \
     "npm install -g gnhf" \
     "npm install -g opencode-ai" \
     "https://kunchenguid.github.io/treehouse/install.sh" \

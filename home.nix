@@ -45,9 +45,9 @@ in
     # non-personal machines (e.g. a server).
     (if usePersonalSetup then texliveFull else texliveBasic)
   ] ++ lib.optionals (!isDarwin) linuxNixTools
-    # skills and pi-coding-agent are npm-backed CLIs (their ~/.local/bin
-    # launchers shebang into `node`), so Node needs to stay on PATH after
-    # install, not just during it - unlike macOS, where the Homebrew
+    # The npm-backed CLIs' ~/.local/bin launchers shebang into `node`, so
+    # Node needs to stay on PATH after install, not just during it - unlike
+    # macOS, where the Homebrew
     # formula's own `node` dependency covers this. gnutar/gzip: codex's
     # installer shells out to `tar -xzf` to unpack its own download, and a
     # genuinely minimal Ubuntu base image (unlike Docker Hub's ubuntu:22.04) can
@@ -81,9 +81,8 @@ in
             # so it covers the whole pipeline instead of just curl.
             # $HOME/.local/bin is included so codex's installer sees its
             # target dir already on PATH and skips rewriting a shell profile;
-            # nodejs's bin is included for pi-coding-agent's installer and
-            # the npm branch below, both of which need `node`/`npm` present
-            # to do anything. gnutar/gzip's bins are included because codex's
+            # nodejs's bin is included for the npm branch below, which needs
+            # `node`/`npm` present to do anything. gnutar/gzip's bins are included because codex's
             # installer hard-requires `tar -xzf` to unpack its own download,
             # and a genuinely minimal base image's PATH (appended after this
             # list) may not have them - see home.packages' entries above.
@@ -151,10 +150,8 @@ in
     # Same prefix installNativeTools uses above, but exported into every
     # shell so an interactive `npm root -g` / `npm install -g` agrees with
     # where the npm-backed tools actually live. Without it npm resolves the
-    # global prefix from its own read-only /nix/store nodejs, which broke
-    # tests/pi-calm.test.sh's `$(npm root -g)` lookup (it silently skipped
-    # every sub-check) and was worked around by a hand-written ~/.npmrc -
-    # an unmanaged file no fresh bootstrap would have. Replaces that.
+    # global prefix from its own read-only /nix/store nodejs, so `npm root -g`
+    # points at the wrong tree and `npm install -g` fails.
     # macOS gets these tools from Homebrew and must stay untouched.
     NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.local";
   };
@@ -271,19 +268,16 @@ in
 
       # One-shot, no tools
       askclaude = ''claude -p --tools=""'';
-      askpi = "pi --no-context-files --exclude-tools read,write,edit,bash -p";
       askcursor = "cursor-agent -p --mode ask --trust";
       # askcodex is a function in initContent, not an alias: an alias cannot
       # redirect codex's stderr and still take the prompt as an argument.
 
       # One-shot, full agent/tool access
       doclaude = "claude -p";
-      dopi = "pi -p";
       docodex = "codex exec";
 
       # Interactive chat, no tools
       chatclaude = ''claude --tools ""'';
-      chatpi = "pi --no-context-files --exclude-tools read,write,edit,bash";
       chatcodex = "codex --sandbox read-only --ask-for-approval never";
       chatcursor = "cursor-agent --mode ask";
     } // lib.optionalAttrs isDarwin {
@@ -331,16 +325,6 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/herdr";
   home.file.".claude/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.claude/settings.json";
-
-  # Keep Pi's credential and runtime state local by linking only authored files and directories.
-  home.file.".pi/agent/themes".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/themes";
-  home.file.".pi/agent/extensions".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/extensions";
-  home.file.".pi/agent/models.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/models.json";
-  home.file.".pi/agent/settings.json".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/settings.json";
 
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/AGENTS.md";
@@ -411,7 +395,7 @@ in
   home.activation.installHerdrAgentIntegrations = lib.hm.dag.entryAfter [ "writeBoundary" "installNativeTools" ] ''
     export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
     if command -v herdr >/dev/null 2>&1; then
-      for target in claude codex pi; do
+      for target in claude codex; do
         ''${DRY_RUN_CMD:-} herdr integration install "$target" >/dev/null 2>&1 ||
           echo "WARNING: herdr integration install $target failed - continuing" >&2
       done
