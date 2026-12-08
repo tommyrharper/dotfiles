@@ -535,7 +535,9 @@ in
       one_file_system = true;
       compression = "auto,zstd";
       remote_path = "borg-1.4";
-      ssh_command = "ssh -o BatchMode=yes";
+      # Not the Nix openssh borg's wrapper puts first on PATH: it rejects the
+      # group-writable ~/.ssh fragments, and on macOS `UseKeychain`.
+      ssh_command = "/usr/bin/ssh -o BatchMode=yes";
       encryption_passcommand = "cat ${config.xdg.configHome}/borg/passphrase";
       keep_daily = 7;
       keep_weekly = 4;
