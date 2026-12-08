@@ -535,6 +535,8 @@ in
       exclude_if_present = [ ".nobackup" ];
       one_file_system = true;
       compression = "auto,zstd";
+      # Commit progress every 5 min so an interrupted run (sleep, network) keeps its upload.
+      checkpoint_interval = 300;
       remote_path = "borg-1.4";
       # Not the Nix openssh borg's wrapper puts first on PATH: it rejects the
       # group-writable ~/.ssh fragments, and on macOS `UseKeychain`.
@@ -562,7 +564,8 @@ in
   launchd.agents.borgmatic = lib.mkIf isDarwin {
     enable = true;
     config = {
-      ProgramArguments = [ (lib.getExe config.programs.borgmatic.package) "--stats" ];
+      # caffeinate: idle sleep mid-run drops the SSH link and discards the upload.
+      ProgramArguments = [ "/usr/bin/caffeinate" "-i" (lib.getExe config.programs.borgmatic.package) "--stats" ];
       ProcessType = "Background";
       StartCalendarInterval = [{ Hour = 3; Minute = 0; }];
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/borgmatic/launchd-stdout.log";
