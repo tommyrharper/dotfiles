@@ -489,4 +489,76 @@ in
       fi
     done
   '';
+
+  # Daily borg backups to a Hetzner Storage Box. Host `storagebox` and the
+  # passphrase file are per-machine and live outside the repo; README.md
+  # "Backups" has the one-time setup.
+  programs.borgmatic = {
+    enable = true;
+    backups.home.settings = {
+      repositories = [{
+        path = "ssh://storagebox/./borg/${if isDarwin then "mac" else "linux"}";
+        label = "storagebox";
+      }];
+      source_directories =
+        let home = config.home.homeDirectory; in
+        if isDarwin then
+          # Allowlist: ~/Library, ~/Downloads and ~/.foundry alone exceed the box.
+          map (d: "${home}/${d}") [ "code" "Documents" "Desktop" "Pictures" "Music" ".ssh" ".gnupg" ".claude" ".codex" ]
+        else
+          [ home ];
+      exclude_patterns = [
+        "*/node_modules"
+        "*/.venv"
+        "*/__pycache__"
+        "*/.next"
+        "*/.direnv"
+        "*/.mypy_cache"
+        "*/.pytest_cache"
+        "*/.DS_Store"
+      ] ++ lib.optionals (!isDarwin) (map (d: "${config.home.homeDirectory}/${d}") [
+        ".cache"
+        ".npm"
+        ".cargo"
+        ".rustup"
+        "go"
+        ".apptainer"
+        ".nix-defexpr"
+        ".local/lib"
+        ".local/share/docker"
+        ".local/share/nvim"
+        ".local/share/uv"
+      ]);
+      # Skips dirs holding CACHEDIR.TAG (e.g. cargo's target/).
+      exclude_caches = true;
+      exclude_if_present = [ ".nobackup" ];
+      one_file_system = true;
+      compression = "auto,zstd";
+      remote_path = "borg-1.4";
+      ssh_command = "ssh -o BatchMode=yes";
+      encryption_passcommand = "cat ${config.xdg.configHome}/borg/passphrase";
+      keep_daily = 7;
+      keep_weekly = 4;
+      keep_monthly = 6;
+      checks = [
+        { name = "repository"; frequency = "2 weeks"; }
+        { name = "archives"; frequency = "2 weeks"; }
+      ];
+    };
+  };
+  # The upstream service always defines systemd units, so macOS gets its own agent.
+  services.borgmatic = {
+    enable = !isDarwin;
+    frequency = "daily";
+  };
+  launchd.agents.borgmatic = lib.mkIf isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [ (lib.getExe config.programs.borgmatic.package) "--stats" ];
+      ProcessType = "Background";
+      StartCalendarInterval = [{ Hour = 3; Minute = 0; }];
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/borgmatic/launchd-stdout.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/borgmatic/launchd-stderr.log";
+    };
+  };
 }

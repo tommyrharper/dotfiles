@@ -162,6 +162,20 @@ programs.git = {
 };
 ```
 
+### Backups
+
+`home.nix` runs [borgmatic](https://torsion.org/borgmatic/) daily (launchd on macOS, a low-priority `systemd --user` timer on Linux) into a Hetzner Storage Box, one borg repo per platform (`borg/mac`, `borg/linux`). macOS backs up an allowlist (`code`, `Documents`, `Desktop`, `Pictures`, ...); Linux backs up all of `$HOME` minus caches and rootless Docker data. Both skip `node_modules`, `.venv`, `CACHEDIR.TAG` dirs (cargo `target/`) and any dir holding a `.nobackup` file. Without the setup below the job just fails each day.
+
+One-time setup per machine:
+
+1. In the Hetzner Console, enable SSH support and External Reachability on the Storage Box.
+2. `ssh-keygen -t ed25519 -N '' -f ~/.ssh/storagebox`, then add a `storagebox` host to `dotfiles.config.private` (see the example) and install the key: `ssh -p 23 uXXXXXX@uXXXXXX.your-storagebox.de install-ssh-key < ~/.ssh/storagebox.pub`.
+3. `mkdir -p ~/.config/borg && openssl rand -base64 32 > ~/.config/borg/passphrase && chmod 600 ~/.config/borg/passphrase`. Save the passphrase in a password manager: without it the backups are unreadable.
+4. Rebuild, then `ssh storagebox mkdir -p borg && borgmatic repo-create --encryption repokey-blake2` and `borg key export ssh://storagebox/./borg/<mac|linux> > key.txt` (keep it with the passphrase).
+5. On macOS, grant the `borgmatic` LaunchAgent Full Disk Access if `~/Library/Logs/borgmatic/launchd-stderr.log` shows `Operation not permitted`.
+
+`borgmatic list`, `borgmatic info` and `borgmatic extract --archive latest --path <path>` inspect and restore. On Linux, `journalctl --user -u borgmatic` has the logs.
+
 ### Warnings
 
 **Homebrew cleanup:** `configuration.nix` sets `homebrew.onActivation.cleanup = "zap"`. Every macOS switch removes any package or cask not selected from `tools.nix`. If you already have Homebrew packages installed, the first switch uninstalls them. Read the Homebrew-selected entries in `tools.nix` and add anything you want to keep before your first run.
