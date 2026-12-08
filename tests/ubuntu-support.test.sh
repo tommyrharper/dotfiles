@@ -418,10 +418,14 @@ test_linux_native_install_fault_isolation() {
   # codex is forced to fail, and the nearby installer fixtures are forced to succeed.
   # A correct activation script still installs the checked survivors and reports the
   # codex failure loudly instead of aborting silently.
-  local system data patched tmp_home out exit_code bin
+  local current_system system data patched tmp_home out exit_code bin
+  current_system=$(nix eval --impure --raw --expr builtins.currentSystem 2>/dev/null)
   for system in x86_64-linux aarch64-linux; do
     data=$(cd "$ROOT" && nix eval --impure --raw ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.activation.installNativeTools.data" 2>/dev/null) \
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" installNativeTools activation script failed to evaluate"
+    # Another system's store binaries can't execute here, and exist only if
+    # something happened to fetch them; drop them so the host tools run.
+    [ "$system" = "$current_system" ] || data=$(printf '%s\n' "$data" | sed -E 's#/nix/store/[^:"]*/bin:##g')
 
     patched=$(printf '%s\n' "$data" \
       | sed -E 's#.*curl -fsSL https://claude\.ai/install\.sh.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/claude" \&\& chmod +x "$HOME/.local/bin/claude"#' \
