@@ -287,6 +287,7 @@ in
       disablesleep = "sudo pmset -a disablesleep 1";
       enablesleep = "sudo pmset -a disablesleep 0";
       csd3herdr = "ssh-mfa --exec csd3-pinned herdr --remote csd3-pinned";
+      csd3herdr2 = "ssh-mfa --exec csd3 herdr --remote csd3";
     };
   };
 
