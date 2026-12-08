@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dotfiles</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f1; --surface: #fff; --ink: #151a22; --muted: #5d6673; --line: #dcdfd8; --accent: #2f5fe0;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #101319; --surface: #181c24; --ink: #eceef2; --muted: #98a1ae; --line: #2a303b; --accent: #7fa2ff; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 2rem); }
+h1 { font-size: 1.35rem; letter-spacing: -.01em; margin: 0 0 1rem; }
+.controls { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.controls .controls { margin: 0; }
+input[type=search] {
+  width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: .7rem; padding: .6rem .8rem; min-height: 2.75rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button {
+  appearance: none; font: inherit; font-size: .9rem; cursor: pointer; color: inherit; background: none;
+  border: 1px solid var(--line); border-radius: 99rem; padding: .35rem .8rem; min-height: 2.25rem;
+}
+.chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:is(input, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#count { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+#count:empty { display: none; }
+table { width: 100%; border-collapse: collapse; border-spacing: 0; }
+.wrap { border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; background: var(--surface); }
+th, td { text-align: left; padding: .6rem .9rem; border-top: 1px solid var(--line); vertical-align: baseline; }
+thead th { border-top: 0; color: var(--muted); font-weight: 500; font-size: .85rem; }
+td.name { font-weight: 600; overflow-wrap: anywhere; }
+td.dim, .none { color: var(--muted); }
+.fast { font-size: .75rem; color: var(--accent); border: 1px solid currentColor; border-radius: .35rem; padding: 0 .3rem; margin-left: .4rem; font-weight: 500; white-space: nowrap; }
+#sheet h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+#sheet section:first-child h2 { margin-top: .5rem; }
+#sheet h3 { font-size: .95rem; color: var(--muted); font-weight: 600; margin: 1.1rem 0 .4rem; }
+#sheet p { margin: .5rem 0; color: var(--muted); font-size: .92rem; }
+#sheet .wrap { overflow-x: auto; margin: .5rem 0; }
+#sheet td { font-size: .92rem; }
+#sheet td:first-child { min-width: 8rem; }
+code {
+  font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: .3rem; padding: .05rem .3rem;
+}
+a { color: var(--accent); }
+@media (max-width: 30rem) { .scope { display: none; } th, td { padding: .6rem .7rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dotfiles</h1>
+  <div class="controls">
+    <div class="chips" id="view" role="group" aria-label="View">
+      <button data-v="sheet" aria-pressed="true">Cheat sheet</button>
+      <button data-v="tools" aria-pressed="false">Tools</button>
+    </div>
+    <input type="search" id="q" placeholder="Search" aria-label="Search">
+    <div class="controls" id="toolControls" hidden>
+      <div class="chips" id="platform" role="group" aria-label="Machine">
+        <button data-v="ubuntu" aria-pressed="true">Ubuntu (this server)</button>
+        <button data-v="macos" aria-pressed="false">macOS</button>
+      </div>
+      <div class="chips" id="scope" role="group" aria-label="Setup">
+        <button data-v="" aria-pressed="true">Any setup</button>
+        <button data-v="basic" aria-pressed="false">Basic</button>
+        <button data-v="personal" aria-pressed="false">Personal</button>
+        <button data-v="blockchain" aria-pressed="false">Blockchain</button>
+      </div>
+    </div>
+  </div>
+  <p id="count" role="status"></p>
+  <div id="sheet"></div>
+  <div class="wrap" id="tools" hidden><table>
+    <thead><tr><th>Tool</th><th class="scope">Setup</th><th>Installed by</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let tools = [];
+const picked = (group) => $(group).querySelector('[aria-pressed=true]').dataset.v;
+
+function drawTools() {
+  const platform = picked('platform'), scope = picked('scope'), q = $('q').value.trim().toLowerCase();
+  const shown = tools.filter((t) => t.via[platform] && (!scope || t.scope === scope) && t.name.toLowerCase().includes(q));
+  $('count').textContent = `${shown.length} of ${tools.filter((t) => t.via[platform]).length} tools`;
+  $('rows').replaceChildren(...shown.map((t) => {
+    const tr = document.createElement('tr');
+    const name = Object.assign(document.createElement('td'), { className: 'name', textContent: t.name });
+    if (t.updatePolicy === 'fast') name.append(Object.assign(document.createElement('span'), { className: 'fast', textContent: 'tracks latest' }));
+    tr.append(name,
+      Object.assign(document.createElement('td'), { className: 'scope dim', textContent: t.scope }),
+      Object.assign(document.createElement('td'), { textContent: t.via[platform] }));
+    return tr;
+  }));
+  if (!shown.length) $('rows').innerHTML = '<tr><td class="none" colspan="3">Nothing matches.</td></tr>';
+}
+
+// The markdown CHEATSHEET.md uses: headings, pipe tables, paragraphs, code, bold, italic, links.
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const inline = (s) => s.split(/``\s?(.+?)\s?``|`([^`]+)`/).map((part, i) => {
+  if (part === undefined) return '';
+  if (i % 3) return `<code>${esc(part)}</code>`;
+  return esc(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}).join('');
+const cells = (line, tag) => line.trim().slice(1, -1).split(/(?<!\\)\|/)
+  .map((c) => `<${tag}>${inline(c.trim().replaceAll('\\|', '|'))}</${tag}>`).join('');
+
+function renderSheet(md) {
+  let html = '', table = null, open = '';
+  const flush = () => {
+    if (!table) return;
+    const [head, , ...body] = table;
+    html += `<div class="wrap"><table><thead><tr>${cells(head, 'th')}</tr></thead><tbody>`
+      + body.map((r) => `<tr>${cells(r, 'td')}</tr>`).join('') + '</tbody></table></div>';
+    table = null;
+  };
+  for (const line of md.split('\n')) {
+    if (line.startsWith('|')) { (table ??= []).push(line); continue; }
+    flush();
+    const h = line.match(/^(#+) (.*)/);
+    if (h?.[1] === '##') { html += `${open}<section><h2>${inline(h[2])}</h2>`; open = '</section>'; }
+    else if (h?.[1] === '###') html += `<h3>${inline(h[2])}</h3>`;
+    else if (!h && line.trim() && open) html += `<p>${inline(line)}</p>`;
+  }
+  flush();
+  $('sheet').innerHTML = html + open;
+}
+
+function drawSheet() {
+  const q = $('q').value.trim().toLowerCase();
+  let hits = 0;
+  for (const section of $('sheet').children) {
+    for (const tr of section.querySelectorAll('tbody tr')) {
+      tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q);
+      hits += !tr.hidden;
+    }
+    for (const wrap of section.querySelectorAll('.wrap')) wrap.hidden = !wrap.querySelector('tbody tr:not([hidden])');
+    for (const el of section.querySelectorAll('p, h3')) el.hidden = !!q;
+    section.hidden = !section.querySelector('.wrap:not([hidden])');
+  }
+  $('count').textContent = !q ? '' : hits ? `${hits} ${hits === 1 ? 'match' : 'matches'}` : 'Nothing matches.';
+}
+
+function draw() {
+  const view = picked('view');
+  $('sheet').hidden = view !== 'sheet';
+  $('tools').hidden = $('toolControls').hidden = view !== 'tools';
+  (view === 'sheet' ? drawSheet : drawTools)();
+}
+
+for (const group of ['view', 'platform', 'scope']) $(group).onclick = (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const b of $(group).children) b.setAttribute('aria-pressed', b === button);
+  if (group === 'view') history.replaceState(null, '', button.dataset.v === 'tools' ? '#tools' : location.pathname);
+  draw();
+};
+$('q').oninput = draw;
+if (location.hash === '#tools') $('view').children[1].click();
+fetch('/api/cheatsheet').then((r) => r.text()).then((md) => { renderSheet(md); draw(); })
+  .catch(() => { $('sheet').textContent = 'Could not load the cheat sheet.'; });
+fetch('/api/tools').then((r) => r.json()).then((list) => { tools = list; draw(); })
+  .catch(() => { $('count').textContent = 'Could not load the tool list.'; });
+</script>
+</body>
+</html>
