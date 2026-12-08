@@ -1,4 +1,4 @@
-"""The LifeOS page for these dotfiles: every tool in tools.nix, read from the file as committed."""
+"""The LifeOS page for these dotfiles: CHEATSHEET.md and every tool in tools.nix, read from the files as committed."""
 
 import json
 import os
@@ -48,6 +48,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(b"ok", "text/plain")
         if self.path == "/api/tools":
             return self.send(json.dumps(tools((HERE.parent / "tools.nix").read_text())).encode(), "application/json")
+        if self.path == "/api/cheatsheet":
+            return self.send((HERE.parent / "CHEATSHEET.md").read_bytes(), "text/markdown; charset=utf-8")
         if self.path == "/":
             return self.send((HERE / "page.html").read_bytes(), "text/html; charset=utf-8")
         self.send_error(404)
