@@ -553,6 +553,11 @@ in
     enable = !isDarwin;
     frequency = "daily";
   };
+  # Upstream wraps this in systemd-inhibit, which polkit denies a headless
+  # user; --list would also log every file.
+  systemd.user.services.borgmatic = lib.mkIf (!isDarwin) {
+    Service.ExecStart = lib.mkForce "${lib.getExe config.programs.borgmatic.package} --stats --verbosity -1 --syslog-verbosity 1";
+  };
   launchd.agents.borgmatic = lib.mkIf isDarwin {
     enable = true;
     config = {
