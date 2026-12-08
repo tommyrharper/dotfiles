@@ -55,5 +55,6 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
   "verbose": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "remoteControlAtStartup": true
 }
