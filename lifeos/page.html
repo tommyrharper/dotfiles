@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dotfiles</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f1; --surface: #fff; --ink: #151a22; --muted: #5d6673; --line: #dcdfd8; --accent: #2f5fe0;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #101319; --surface: #181c24; --ink: #eceef2; --muted: #98a1ae; --line: #2a303b; --accent: #7fa2ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 2rem); }
+h1 { font-size: 1.35rem; letter-spacing: -.01em; margin: 0 0 1rem; }
+.controls { display: grid; gap: .6rem; margin-bottom: 1rem; }
+input[type=search] {
+  width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: .7rem; padding: .6rem .8rem; min-height: 2.75rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button {
+  appearance: none; font: inherit; font-size: .9rem; cursor: pointer; color: inherit; background: none;
+  border: 1px solid var(--line); border-radius: 99rem; padding: .35rem .8rem; min-height: 2.25rem;
+}
+.chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:is(input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#count { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; border-spacing: 0; }
+.wrap { border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; background: var(--surface); }
+.wrap table { border: 0; border-radius: 0; }
+th, td { text-align: left; padding: .6rem .9rem; border-top: 1px solid var(--line); vertical-align: baseline; }
+thead th { border-top: 0; color: var(--muted); font-weight: 500; font-size: .85rem; }
+td.name { font-weight: 600; overflow-wrap: anywhere; }
+td.dim, .none { color: var(--muted); }
+.fast { font-size: .75rem; color: var(--accent); border: 1px solid currentColor; border-radius: .35rem; padding: 0 .3rem; margin-left: .4rem; font-weight: 500; white-space: nowrap; }
+@media (max-width: 30rem) { .scope { display: none; } th, td { padding: .6rem .7rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tools in these dotfiles</h1>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search tools" aria-label="Search tools">
+    <div class="chips" id="platform" role="group" aria-label="Machine">
+      <button data-v="ubuntu" aria-pressed="true">Ubuntu (this server)</button>
+      <button data-v="macos" aria-pressed="false">macOS</button>
+    </div>
+    <div class="chips" id="scope" role="group" aria-label="Setup">
+      <button data-v="" aria-pressed="true">Any setup</button>
+      <button data-v="basic" aria-pressed="false">Basic</button>
+      <button data-v="personal" aria-pressed="false">Personal</button>
+      <button data-v="blockchain" aria-pressed="false">Blockchain</button>
+    </div>
+  </div>
+  <p id="count" role="status"></p>
+  <div class="wrap"><table>
+    <thead><tr><th>Tool</th><th class="scope">Setup</th><th>Installed by</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let tools = [];
+const picked = (group) => $(group).querySelector('[aria-pressed=true]').dataset.v;
+
+function draw() {
+  const platform = picked('platform'), scope = picked('scope'), q = $('q').value.trim().toLowerCase();
+  const shown = tools.filter((t) => t.via[platform] && (!scope || t.scope === scope) && t.name.toLowerCase().includes(q));
+  $('count').textContent = `${shown.length} of ${tools.filter((t) => t.via[platform]).length} tools`;
+  $('rows').replaceChildren(...shown.map((t) => {
+    const tr = document.createElement('tr');
+    const name = Object.assign(document.createElement('td'), { className: 'name', textContent: t.name });
+    if (t.updatePolicy === 'fast') name.append(Object.assign(document.createElement('span'), { className: 'fast', textContent: 'tracks latest' }));
+    tr.append(name,
+      Object.assign(document.createElement('td'), { className: 'scope dim', textContent: t.scope }),
+      Object.assign(document.createElement('td'), { textContent: t.via[platform] }));
+    return tr;
+  }));
+  if (!shown.length) $('rows').innerHTML = '<tr><td class="none" colspan="3">Nothing matches.</td></tr>';
+}
+
+for (const group of ['platform', 'scope']) $(group).onclick = (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const b of $(group).children) b.setAttribute('aria-pressed', b === button);
+  draw();
+};
+$('q').oninput = draw;
+fetch('/api/tools').then((r) => r.json()).then((list) => { tools = list; draw(); })
+  .catch(() => { $('count').textContent = 'Could not load the tool list.'; });
+</script>
+</body>
+</html>

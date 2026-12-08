@@ -1,0 +1,14 @@
+# Lists these dotfiles in LifeOS (github.com/tommyrharper/lifeos) with a page of the tools in tools.nix.
+contract = 1
+id   = "dotfiles"
+name = "Dotfiles"
+repo = "https://github.com/tommyrharper/dotfiles"
+
+[run]
+image  = "python:3.13-alpine"
+start  = "python lifeos/page.py"
+health = "/healthz"
+memory = "64m"
+
+[ui]
+entry = "/"
