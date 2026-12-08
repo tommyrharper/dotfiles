@@ -1,0 +1,560 @@
+[
+  {
+    "name": "altair-graphql-client",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "anki",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "btop",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "bzip2",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "cargo",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "chromium",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "claude-agent-acp",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "npm",
+      "ubuntu": "npm"
+    }
+  },
+  {
+    "name": "claude-code",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "clippy",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "cmake",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "codex",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "codex-acp",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "npm"
+    }
+  },
+  {
+    "name": "colima",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "cursor-agent",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "discord",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "echidna",
+    "scope": "blockchain",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "ffmpeg",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "figma",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "foundry",
+    "scope": "blockchain",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "gcc",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "gh",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "gnhf",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "npm"
+    }
+  },
+  {
+    "name": "gnu-tar",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "gnumake",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "go",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "herdr",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "imagemagick",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "lcov",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "libpq",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "libusb",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "mongodb-compass",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "mosh",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "no-mistakes",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "its own installer",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "notion",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "oath-toolkit",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "opencode",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "npm"
+    }
+  },
+  {
+    "name": "opensuperwhisper",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "pkg-config",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "postgresql",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "prettier",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "python3",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": null,
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "rust-analyzer",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "rustc",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "rustfmt",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "skills",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "npm"
+    }
+  },
+  {
+    "name": "skim",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "slack",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "solc-select",
+    "scope": "blockchain",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "spec-kit",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "uv tool",
+      "ubuntu": "uv tool"
+    }
+  },
+  {
+    "name": "statix",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "tdf",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "tenderly",
+    "scope": "blockchain",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "thefuck",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "todoist-app",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "tree",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "treehouse",
+    "scope": "basic",
+    "updatePolicy": "fast",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": "its own installer"
+    }
+  },
+  {
+    "name": "uv",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "wezterm",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "wget",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "yt-dlp",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "zola",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "zoom",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  }
+]

@@ -180,9 +180,9 @@ for (const group of ['view', 'platform', 'scope']) $(group).onclick = (event) =>
 $('q').oninput = draw;
 document.querySelector('.clear').onclick = () => { $('q').value = ''; draw(); $('q').focus(); };
 if (location.hash === '#tools') $('view').children[1].click();
-fetch('/api/cheatsheet').then((r) => r.text()).then((md) => { renderSheet(md); draw(); })
+fetch('CHEATSHEET.md').then((r) => r.text()).then((md) => { renderSheet(md); draw(); })
   .catch(() => { $('sheet').textContent = 'Could not load the cheat sheet.'; });
-fetch('/api/tools').then((r) => r.json()).then((list) => { tools = list; draw(); })
+fetch('tools.json').then((r) => r.json()).then((list) => { tools = list; draw(); })
   .catch(() => { $('count').textContent = 'Could not load the tool list.'; });
 </script>
 </body>
