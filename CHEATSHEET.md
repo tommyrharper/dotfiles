@@ -16,6 +16,10 @@ Every command, alias, and keybinding this dotfiles repo gives you, in one glance
 | `home-manager switch --impure --flake ~/.dotfiles#<user>@<system>` | What `rebuild.sh` execs on Linux, no sudo | Linux |
 | `systemctl --user status docker` | Check the rootless Docker daemon `home.nix` runs | Linux |
 | `herdr integration install claude\|codex` | Agent hooks; `rebuild.sh` already runs this every time | Both |
+| `./agent-capabilities.sh check` / `sync` | Report drift / install the skills and Claude plugins in `agent-capabilities.toml`; run `sync` after a fresh `./rebuild.sh` | Both |
+| `borgmatic list` / `info` | Inspect the daily backups to the Hetzner Storage Box (setup: README.md "Backups") | Both |
+| `borgmatic extract --archive latest --path <path>` | Restore a path from the latest backup | Both |
+| `journalctl --user -u borgmatic` | Backup logs; macOS logs to `~/Library/Logs/borgmatic/` | Linux |
 
 Manual `nix`/`darwin-rebuild`/`home-manager` invocations need `--impure` and `DOTFILES_USER` in the environment: the username comes from `.env`, not from a tracked file. `./rebuild.sh` and `./bootstrap.sh` do this for you.
 
@@ -29,6 +33,8 @@ Defined in `home.nix` `programs.zsh.shellAliases`.
 | `cpath` | ``echo -n `pwd` \| pbcopy`` - copy cwd to clipboard | macOS only |
 | `disablesleep` | `sudo pmset -a disablesleep 1` | macOS only |
 | `enablesleep` | `sudo pmset -a disablesleep 0` | macOS only |
+| `csd3herdr` | `ssh-mfa --exec csd3-pinned herdr --remote csd3-pinned` | macOS only |
+| `csd3herdr2` | `ssh-mfa --exec csd3 herdr --remote csd3` | macOS only |
 
 ### AI agent aliases
 
@@ -52,6 +58,8 @@ Defined in `home.nix` `programs.zsh.shellAliases`.
 | --- | --- |
 | `Ctrl-F` | Accept the ghost-text autosuggestion |
 | `Ctrl-G` | `ai-fill-buffer`: rewrite the current line as an AI-generated command, no execution |
+| `Ctrl-Shift-K` | Clear the input line without touching the kill ring (WezTerm sends it) |
+| `Alt-Left` / `Alt-Right` | Move back / forward one word |
 
 Autosuggestions (history ghost text) and syntax highlighting (valid commands turn green) are always on.
 
@@ -102,10 +110,17 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | `wget` | HTTP download |
 | `cmake` | Build system generator |
 | `uv` | Python project runner |
+| `go` | Go toolchain |
+| `rustc` / `cargo` / `clippy` / `rustfmt` / `rust-analyzer` | Rust toolchain; `cargo` also builds nvim's `nil` |
+| `statix` | Nix linter, used by nvim |
+| `prettier` | Formatter, used by nvim for markdown |
+| `oathtool` (oath-toolkit) | TOTP codes |
 | `tar` / `gzip` / `bzip2` | Archives |
 | `pdflatex` / `xelatex` | TeX Live; full scheme when `.env` has `DOTFILES_SETUP=personal`, otherwise basic |
 | `claude` | Claude Code |
 | `codex` | OpenAI Codex CLI |
+| `agent` (cursor-agent) | Cursor CLI agent; the `ag`/`*cursor` aliases call `cursor-agent` |
+| `claude-agent-acp` / `codex-acp` | ACP adapters, used by nvim's avante |
 | `opencode` | opencode agent |
 | `herdr` | Terminal multiplexer / agent herder |
 | `skills` | Skills CLI |
@@ -113,6 +128,8 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | `no-mistakes` | Validation pipeline CLI |
 | `treehouse` | Worktree pool manager |
 | `specify` | GitHub Spec Kit CLI (`specify init` scaffolds spec-driven projects) |
+| `ssh-mfa` | SSH to a password + TOTP host without prompting (README.md "SSH with MFA") |
+| `borgmatic` | Daily backups, see Rebuild and maintenance |
 
 ### Blockchain dev only (`BLOCKCHAIN_DEV=true` in `.env`)
 
@@ -131,16 +148,15 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | Command | What it does | Platform |
 | --- | --- | --- |
 | `ffmpeg` | Media transcoding | Both |
+| `yt-dlp` | Download video / audio | Both |
 | `lcov` | Coverage reports | Both |
 | `tdf` | TUI PDF viewer | Both |
 | `libusb` | USB library | Both |
 | `fuck` (thefuck) | Correct the previous command | macOS only |
-| `echidna` | Solidity fuzzer | macOS only |
-| `solc-select` | Switch Solidity compiler versions | macOS only |
-| `tenderly` | Tenderly CLI | macOS only |
 | `psql` (postgresql@15) | Postgres client/server | macOS only |
 | `libpq` | Postgres client library | macOS only |
 | `colima` | Docker runtime for macOS | macOS only |
+| `zola` | Static site generator | macOS only |
 
 ### Linux-only extras
 
@@ -148,6 +164,9 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | --- | --- |
 | `gcc` / `make` / `pkg-config` | Build toolchain so nvim-treesitter can compile parsers |
 | `node` / `npm` | Runtime for the npm-backed agent CLIs; `NPM_CONFIG_PREFIX=$HOME/.local` |
+| `python3` | Lets mason create venvs (Ubuntu's own lacks `ensurepip`) |
+| `chromium` | Headless browser |
+| `magick` (imagemagick) | Image conversion |
 
 ### macOS GUI apps (casks, personal setup only)
 
@@ -183,6 +202,27 @@ Buffer-local, so they appear once a server attaches.
 | `<leader>cd` / `<leader>xx` | Line diagnostics / diagnostics list (Trouble) |
 | `<leader>cm` | Open `:Mason` to watch or retry server installs |
 
+### Harpoon (ours)
+
+| Key | What it does |
+| --- | --- |
+| `<leader>ha` / `<leader>hd` | Add / remove the file in this project's list |
+| `<leader>hh` | Project list menu |
+| `<leader>h1` - `<leader>h4` | Jump to project file 1-4 |
+| `<leader>hn` / `<leader>hp` | Next / previous project file |
+| `<leader>hG` / `<leader>hg` | Add to / open the global list |
+
+### AI (avante)
+
+Runs through the `claude` and `codex` logins (subscriptions, not API keys).
+
+| Key | What it does |
+| --- | --- |
+| `<leader>aa` | Ask, about the selection in visual mode (**ours** - visual mode) |
+| `<leader>ae` | Edit the selection (**ours** - visual mode) |
+| `<leader>at` | **ours** - toggle the sidebar |
+| `<leader>ap` | Switch provider (claude-code / codex) |
+
 ### Git
 
 | Key | What it does |
@@ -207,12 +247,15 @@ Linting stays automatic for nix, dockerfile and fish; markdown is off.
 
 | Key / setting | Effect |
 | --- | --- |
+| `<leader>uk` | **ours** - toggle completion for this buffer |
 | `<leader>uC` | Colorscheme picker, live preview - `rose-pine-moon` is active, matching WezTerm |
 | `<C-Space>` | Treesitter incremental selection. WezTerm's leader eats it, so press `Ctrl-Space` twice |
 | `<M-j>` / `<M-k>` | Move the current line down / up |
 | `<C-h>` `<C-j>` `<C-k>` `<C-l>` | Move between windows |
 | `:LazyExtras` | Add or remove language support; writes `lazyvim.json` |
 | `:Lazy` | Plugin manager; `lazy-lock.json` is committed |
+
+Over SSH, yanks reach the local clipboard via OSC 52 (**ours**); `p` pastes from nvim's own register, `Cmd-V` pastes the local clipboard.
 
 ## WezTerm
 
@@ -226,8 +269,14 @@ Linting stays automatic for nix, dockerfile and fish; markdown is off.
 | `Leader` `"` | Split pane vertically |
 | `Leader` `h` / `j` / `k` / `l` | Move focus left / down / up / right |
 | `Leader` `x` | Close current pane (with confirm) |
+| `Leader` `n` | Break the pane out into its own window |
+| `Leader` `m` | Merge the pane back into the other window as a new tab |
+| `Leader` `T` | Rename the current tab |
+| `Leader` `o` | Pick a URL on screen and open it in the browser |
 | `Leader` `g` | Send `Ctrl-G` - triggers the zsh AI fill-buffer |
 | `Cmd` `h` / `j` / `k` / `l` | Send raw arrow keys, for Vim-style nav in TUI grids |
+| `Ctrl-Shift-K` | Clear the zsh input line |
+| `Option` `Left` / `Right` | Word back / forward (sends `Esc-b` / `Esc-f`) |
 
 `Cmd+hjkl` uses Cmd because macOS never delivers it to terminal programs, so it cannot shadow a Neovim mapping - Option did, eating LazyVim's `<M-j>`/`<M-k>`. It costs WezTerm's own `Cmd+h` (hide app) and `Cmd+k` (clear scrollback).
 
