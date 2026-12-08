@@ -164,7 +164,7 @@ programs.git = {
 
 ### Backups
 
-`home.nix` runs [borgmatic](https://torsion.org/borgmatic/) daily (launchd on macOS, a low-priority `systemd --user` timer on Linux) into a Hetzner Storage Box, one borg repo per platform (`borg/mac`, `borg/linux`). macOS backs up an allowlist (`code`, `Documents`, `Desktop`, `Pictures`, ...); Linux backs up all of `$HOME` minus caches and rootless Docker data. Both skip `node_modules`, `.venv`, `CACHEDIR.TAG` dirs (cargo `target/`) and any dir holding a `.nobackup` file. Without the setup below the job just fails each day.
+`home.nix` runs [borgmatic](https://torsion.org/borgmatic/) daily (launchd on macOS, a low-priority `systemd --user` timer on Linux) into a Hetzner Storage Box, one borg repo per platform (`borg/mac`, `borg/linux`). macOS backs up an allowlist (`code`, `Documents`, `Desktop`, `Downloads`, `Pictures`, ...); Linux backs up all of `$HOME` minus caches and rootless Docker data. Both skip `node_modules`, `.venv`, `CACHEDIR.TAG` dirs (cargo `target/`) and any dir holding a `.nobackup` file. Without the setup below the job just fails each day.
 
 One-time setup per machine:
 

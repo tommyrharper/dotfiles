@@ -503,8 +503,8 @@ in
       source_directories =
         let home = config.home.homeDirectory; in
         if isDarwin then
-          # Allowlist: ~/Library, ~/Downloads and ~/.foundry alone exceed the box.
-          map (d: "${home}/${d}") [ "code" "Documents" "Desktop" "Pictures" "Music" ".ssh" ".gnupg" ".claude" ".codex" ]
+          # Allowlist: ~/Library and ~/.foundry alone exceed the box.
+          map (d: "${home}/${d}") [ "code" "Documents" "Desktop" "Downloads" "Pictures" "Music" ".ssh" ".claude" ".codex" ]
         else
           [ home ];
       exclude_patterns = [
