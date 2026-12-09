@@ -534,6 +534,9 @@ in
       exclude_caches = true;
       exclude_if_present = [ ".nobackup" ];
       one_file_system = true;
+      # Rootless containers leave dirs only their subuids can read (e.g. LifeOS module state);
+      # skip those instead of failing the whole run.
+      borg_exit_codes = [{ code = 105; treat_as = "warning"; }];
       compression = "auto,zstd";
       # Commit progress every 5 min so an interrupted run (sleep, network) keeps its upload.
       checkpoint_interval = 300;
