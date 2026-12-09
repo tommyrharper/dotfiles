@@ -24,6 +24,17 @@ input[type=search] {
   width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
   border-radius: .7rem; padding: .6rem .8rem; min-height: 2.75rem;
 }
+/* a button empties the search box, shown while it has text */
+.clearable { position: relative; }
+.clearable input { padding-right: 2.75rem; }
+.clearable input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.clearable input:placeholder-shown + .clear { display: none; }
+.clear {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 2.75rem; display: grid; place-items: center;
+  appearance: none; border: 0; padding: 0; background: none; color: var(--muted); cursor: pointer; border-radius: .7rem;
+}
+.clear:hover { color: var(--ink); }
+.clear svg { width: 1.1rem; height: 1.1rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .chips button {
   appearance: none; font: inherit; font-size: .9rem; cursor: pointer; color: inherit; background: none;
@@ -63,7 +74,7 @@ a { color: var(--accent); }
       <button data-v="sheet" aria-pressed="true">Cheat sheet</button>
       <button data-v="tools" aria-pressed="false">Tools</button>
     </div>
-    <input type="search" id="q" placeholder="Search" aria-label="Search">
+    <div class="clearable"><input type="search" id="q" placeholder="Search" aria-label="Search"><button type="button" class="clear" aria-label="Clear search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
     <div class="controls" id="toolControls" hidden>
       <div class="chips" id="platform" role="group" aria-label="Machine">
         <button data-v="ubuntu" aria-pressed="true">Ubuntu (this server)</button>
@@ -167,6 +178,7 @@ for (const group of ['view', 'platform', 'scope']) $(group).onclick = (event) =>
   draw();
 };
 $('q').oninput = draw;
+document.querySelector('.clear').onclick = () => { $('q').value = ''; draw(); $('q').focus(); };
 if (location.hash === '#tools') $('view').children[1].click();
 fetch('/api/cheatsheet').then((r) => r.text()).then((md) => { renderSheet(md); draw(); })
   .catch(() => { $('sheet').textContent = 'Could not load the cheat sheet.'; });
