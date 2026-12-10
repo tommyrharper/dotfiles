@@ -318,6 +318,12 @@ test_herdr_integrations_run_after_native_install_on_linux() {
   pass "herdr agent integrations run after native installs on both platforms, with a consistent activation ordering"
 }
 
+# Stubs every native install the activation checks below leave real: it would hit the
+# network, and no-mistakes' installer starts a daemon that outlives the temp HOME.
+stub_other_installers() {
+  sed -E 's#.*/nix/store/[^ ]*/bin/(curl|npm|uv) .*#:#'
+}
+
 test_linux_archive_tools_present_for_native_installers() {
   if ! command -v nix >/dev/null 2>&1; then
     echo "skip: nix not found for Linux archive-tools check"
@@ -372,7 +378,8 @@ test_linux_archive_tools_present_for_native_installers() {
       | sed -E 's#.*curl -fsSL https://cursor\.com/install.*#:#' \
       | sed -E 's#.*curl -fsSL https://herdr\.dev/install\.sh.*#:#' \
       | sed -E 's#.*npm install -g skills.*#:#' \
-      | sed -E 's#.*npm install -g gnhf.*#:#')
+      | sed -E 's#.*npm install -g gnhf.*#:#' \
+      | stub_other_installers)
 
     if [ "$system" = "$current_system" ]; then
       nix build --no-link "$gnutar_path" "$gzip_path" "$coreutils_path" >/dev/null 2>&1 \
@@ -433,7 +440,8 @@ test_linux_native_install_fault_isolation() {
       | sed -E 's#.*curl -fsSL https://cursor\.com/install.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/agent" \&\& chmod +x "$HOME/.local/bin/agent"#' \
       | sed -E 's#.*curl -fsSL https://herdr\.dev/install\.sh.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/herdr" \&\& chmod +x "$HOME/.local/bin/herdr"#' \
       | sed -E 's#.*npm install -g skills.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/skills" \&\& chmod +x "$HOME/.local/bin/skills"#' \
-      | sed -E 's#.*npm install -g gnhf.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/gnhf" \&\& chmod +x "$HOME/.local/bin/gnhf"#')
+      | sed -E 's#.*npm install -g gnhf.*#mkdir -p "$HOME/.local/bin" \&\& touch "$HOME/.local/bin/gnhf" \&\& chmod +x "$HOME/.local/bin/gnhf"#' \
+      | stub_other_installers)
 
     tmp_home=$(dotfiles_test_tmproot "dotfiles-fault-isolation-$system")
     out=$(HOME="$tmp_home" bash -eu -o pipefail -c "$patched" 2>&1)
