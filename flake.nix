@@ -101,5 +101,8 @@
           name = "${user}@${system}${setup.suffix}";
           value = mkHome system setup;
         }) setups) linuxSystems));
+
+      # Read by the LifeOS page via lifeos/tools.json; see lifeos/tools.nix.
+      lifeosTools = import ./lifeos/tools.nix { inherit (nixpkgs) lib; };
     };
 }

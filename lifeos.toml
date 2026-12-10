@@ -6,8 +6,8 @@ repo = "https://github.com/tommyrharper/dotfiles"
 
 [run]
 image  = "python:3.13-alpine"
-start  = "python lifeos/page.py"
-health = "/healthz"
+start  = 'python -m http.server "$PORT" -d lifeos'
+health = "/"
 memory = "64m"
 
 [ui]
