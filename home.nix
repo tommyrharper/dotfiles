@@ -564,6 +564,12 @@ in
   systemd.user.services.borgmatic = lib.mkIf (!isDarwin) {
     Service.ExecStart = lib.mkForce "${lib.getExe config.programs.borgmatic.package} --stats --verbosity -1 --syslog-verbosity 1";
   };
+  # Weekly, Linux only: the upstream launchd agent passes `options` as one argv.
+  # Deleting generations older than 14 days also drops old home-manager ones.
+  nix.gc = lib.mkIf (!isDarwin) {
+    automatic = true;
+    options = "--delete-older-than 14d";
+  };
   launchd.agents.borgmatic = lib.mkIf isDarwin {
     enable = true;
     config = {
