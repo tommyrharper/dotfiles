@@ -573,10 +573,19 @@ in
   launchd.agents.borgmatic = lib.mkIf isDarwin {
     enable = true;
     config = {
+      # launchd only replays a missed StartCalendarInterval after sleep, never
+      # after shutdown, so tick hourly and at login and back up once ~a day.
       # caffeinate: idle sleep mid-run drops the SSH link and discards the upload.
-      ProgramArguments = [ "/usr/bin/caffeinate" "-i" (lib.getExe config.programs.borgmatic.package) "--stats" ];
+      ProgramArguments = [
+        "${pkgs.writeShellScript "borgmatic-daily" ''
+          stamp="$HOME/Library/Logs/borgmatic/last-success"
+          [ -n "$(/usr/bin/find "$stamp" -mmin -1200 2>/dev/null)" ] && exit 0
+          /usr/bin/caffeinate -i ${lib.getExe config.programs.borgmatic.package} --stats && /usr/bin/touch "$stamp"
+        ''}"
+      ];
       ProcessType = "Background";
-      StartCalendarInterval = [{ Hour = 3; Minute = 0; }];
+      RunAtLoad = true;
+      StartInterval = 3600;
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/borgmatic/launchd-stdout.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/borgmatic/launchd-stderr.log";
     };
