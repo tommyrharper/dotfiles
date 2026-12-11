@@ -21,7 +21,7 @@ got=$(SSH_CONNECTION="192.0.2.1 50000 192.0.2.2 22" XDG_CONFIG_HOME="$ROOT/home/
   -c 'lua local t = vim.uv.hrtime(); local r = vim.fn.getreg("+")
     io.stdout:write(table.concat({ vim.o.clipboard, vim.fn["provider#clipboard#Executable"](),
       vim.inspect(r), math.floor((vim.uv.hrtime() - t) / 1e6) }, "|"))' \
-  +qa 2>/dev/null)
+  +'qa!' 2>/dev/null)
 
 IFS='|' read -r clipboard provider reg ms <<< "$got"
 [ "$clipboard" = unnamedplus ] || fail "over SSH 'clipboard' is '$clipboard', want unnamedplus"
