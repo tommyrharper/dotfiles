@@ -14,7 +14,7 @@
 - Always create standard, open PRs; do not create draft PRs unless specifically asked.
 - Always use the caveman and ponytail skills.
 - By default use a fresh worktree for each unit of work and create a PR when you are done.
-- Always use treehouse for worktrees if it is available.
+- Always use treehouse for worktrees if it is available: in the repo, `treehouse get --lease --lease-holder <name>` prints the path of a free worktree, detached at the freshly fetched default branch; `treehouse return <path>` frees it when done. No need to read its `--help`.
 - When you are done with a PR, always give me the link.
 - If treehouse is fully leased, attempt to reclaim a previous worktree or prune the worktrees before resorting to a normal git worktree.
 - In Python projects managed by `uv`, always add to `pyproject.toml`:
