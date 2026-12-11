@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dotfiles</title>
+<link rel="stylesheet" href="/.lifeos/base.css">
 <style>
-:root {
-  color-scheme: light dark;
-  --bg: #f4f5f1; --surface: #fff; --ink: #151a22; --muted: #5d6673; --line: #dcdfd8; --accent: #2f5fe0;
-  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #101319; --surface: #181c24; --ink: #eceef2; --muted: #98a1ae; --line: #2a303b; --accent: #7fa2ff; }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--ink); }
 main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 2rem); }
 h1 { font-size: 1.35rem; letter-spacing: -.01em; margin: 0 0 1rem; }
 .controls { display: grid; gap: .6rem; margin-bottom: 1rem; }
@@ -41,7 +31,6 @@ input[type=search] {
   border: 1px solid var(--line); border-radius: 99rem; padding: .35rem .8rem; min-height: 2.25rem;
 }
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-:is(input, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #count { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
 #count:empty { display: none; }
 table { width: 100%; border-collapse: collapse; border-spacing: 0; }
