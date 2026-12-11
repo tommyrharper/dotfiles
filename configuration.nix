@@ -46,6 +46,13 @@ in
       };
     };
   };
+  # Per-domain DNS from the gitignored split-dns.private, read at activation
+  # so the domains and IPs never enter the store or git. See README.md.
+  system.activationScripts.postActivation.text = ''
+    /bin/bash ${./split-dns.sh} /Users/${user}/.dotfiles/split-dns.private \
+      || echo "WARNING: split-dns.sh failed, see above" >&2
+    { /usr/bin/dscacheutil -flushcache && /usr/bin/killall -HUP mDNSResponder; } || true
+  '';
   nix-homebrew = {
     enable = true;
     inherit user;

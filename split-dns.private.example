@@ -1,0 +1,6 @@
+# Copy to split-dns.private (gitignored) and run ./rebuild.sh.
+# One "<domain> <nameserver>" per line. macOS sends DNS for the domain and
+# all its subdomains to that nameserver, e.g. a server's Tailscale IP, so
+# tailnet-only names resolve with Tailscale's own DNS turned off.
+#
+# example.sslip.io 100.64.0.1

@@ -21,6 +21,10 @@ result-*
 # activation script; copy from the .example and keep local
 /home/.ssh/dotfiles.config.private
 
+# Private per-domain DNS resolvers, applied by configuration.nix; copy from
+# the .example and keep local
+/split-dns.private
+
 # no-mistakes local validation state - never commit in this public repo
 .no-mistakes/
 
