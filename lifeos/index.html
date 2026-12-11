@@ -4,54 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dotfiles</title>
-<link rel="stylesheet" href="/.lifeos/base.css">
+<link rel="stylesheet" href="/.lifeos/lifeos.css">
 <style>
-main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 2rem); }
-h1 { font-size: 1.35rem; letter-spacing: -.01em; margin: 0 0 1rem; }
+main { display: block; }
+h1 { margin-bottom: 1rem; }
 .controls { display: grid; gap: .6rem; margin-bottom: 1rem; }
 .controls .controls { margin: 0; }
-input[type=search] {
-  width: 100%; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
-  border-radius: .7rem; padding: .6rem .8rem; min-height: 2.75rem;
-}
-/* a button empties the search box, shown while it has text */
-.clearable { position: relative; }
-.clearable input { padding-right: 2.75rem; }
-.clearable input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.clearable input:placeholder-shown + .clear { display: none; }
-.clear {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 2.75rem; display: grid; place-items: center;
-  appearance: none; border: 0; padding: 0; background: none; color: var(--muted); cursor: pointer; border-radius: .7rem;
-}
-.clear:hover { color: var(--ink); }
-.clear svg { width: 1.1rem; height: 1.1rem; }
-.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chips button {
-  appearance: none; font: inherit; font-size: .9rem; cursor: pointer; color: inherit; background: none;
-  border: 1px solid var(--line); border-radius: 99rem; padding: .35rem .8rem; min-height: 2.25rem;
-}
-.chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-#count { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+#count { margin-bottom: .5rem; }
 #count:empty { display: none; }
 table { width: 100%; border-collapse: collapse; border-spacing: 0; }
-.wrap { border: 1px solid var(--line); border-radius: .9rem; overflow: hidden; background: var(--surface); }
+.wrap { overflow: hidden; }
 th, td { text-align: left; padding: .6rem .9rem; border-top: 1px solid var(--line); vertical-align: baseline; }
 thead th { border-top: 0; color: var(--muted); font-weight: 500; font-size: .85rem; }
 td.name { font-weight: 600; overflow-wrap: anywhere; }
 td.dim, .none { color: var(--muted); }
-.fast { font-size: .75rem; color: var(--accent); border: 1px solid currentColor; border-radius: .35rem; padding: 0 .3rem; margin-left: .4rem; font-weight: 500; white-space: nowrap; }
-#sheet h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+.tag { margin-left: .4rem; }
+#sheet h2 { margin: 1.75rem 0 .5rem; }
 #sheet section:first-child h2 { margin-top: .5rem; }
-#sheet h3 { font-size: .95rem; color: var(--muted); font-weight: 600; margin: 1.1rem 0 .4rem; }
-#sheet p { margin: .5rem 0; color: var(--muted); font-size: .92rem; }
+#sheet h3 { margin: 1.1rem 0 .4rem; }
+#sheet p { margin: .5rem 0; }
 #sheet .wrap { overflow-x: auto; margin: .5rem 0; }
 #sheet td { font-size: .92rem; }
 #sheet td:first-child { min-width: 8rem; }
-code {
-  font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere;
-  background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: .3rem; padding: .05rem .3rem;
-}
-a { color: var(--accent); }
+code { background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: .3rem; padding: .05rem .3rem; }
 @media (max-width: 30rem) { .scope { display: none; } th, td { padding: .6rem .7rem; } }
 </style>
 </head>
@@ -60,26 +35,26 @@ a { color: var(--accent); }
   <h1>Dotfiles</h1>
   <div class="controls">
     <div class="chips" id="view" role="group" aria-label="View">
-      <button data-v="sheet" aria-pressed="true">Cheat sheet</button>
-      <button data-v="tools" aria-pressed="false">Tools</button>
+      <button class="chip" data-v="sheet" aria-pressed="true">Cheat sheet</button>
+      <button class="chip" data-v="tools" aria-pressed="false">Tools</button>
     </div>
     <div class="clearable"><input type="search" id="q" placeholder="Search" aria-label="Search"><button type="button" class="clear" aria-label="Clear search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
     <div class="controls" id="toolControls" hidden>
       <div class="chips" id="platform" role="group" aria-label="Machine">
-        <button data-v="ubuntu" aria-pressed="true">Ubuntu (this server)</button>
-        <button data-v="macos" aria-pressed="false">macOS</button>
+        <button class="chip" data-v="ubuntu" aria-pressed="true">Ubuntu (this server)</button>
+        <button class="chip" data-v="macos" aria-pressed="false">macOS</button>
       </div>
       <div class="chips" id="scope" role="group" aria-label="Setup">
-        <button data-v="" aria-pressed="true">Any setup</button>
-        <button data-v="basic" aria-pressed="false">Basic</button>
-        <button data-v="personal" aria-pressed="false">Personal</button>
-        <button data-v="blockchain" aria-pressed="false">Blockchain</button>
+        <button class="chip" data-v="" aria-pressed="true">Any setup</button>
+        <button class="chip" data-v="basic" aria-pressed="false">Basic</button>
+        <button class="chip" data-v="personal" aria-pressed="false">Personal</button>
+        <button class="chip" data-v="blockchain" aria-pressed="false">Blockchain</button>
       </div>
     </div>
   </div>
-  <p id="count" role="status"></p>
+  <p class="hint" id="count" role="status"></p>
   <div id="sheet"></div>
-  <div class="wrap" id="tools" hidden><table>
+  <div class="card wrap" id="tools" hidden><table>
     <thead><tr><th>Tool</th><th class="scope">Setup</th><th>Installed by</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
@@ -96,7 +71,7 @@ function drawTools() {
   $('rows').replaceChildren(...shown.map((t) => {
     const tr = document.createElement('tr');
     const name = Object.assign(document.createElement('td'), { className: 'name', textContent: t.name });
-    if (t.updatePolicy === 'fast') name.append(Object.assign(document.createElement('span'), { className: 'fast', textContent: 'tracks latest' }));
+    if (t.updatePolicy === 'fast') name.append(Object.assign(document.createElement('span'), { className: 'tag live', textContent: 'tracks latest' }));
     tr.append(name,
       Object.assign(document.createElement('td'), { className: 'scope dim', textContent: t.scope }),
       Object.assign(document.createElement('td'), { textContent: t.via[platform] }));
@@ -121,7 +96,7 @@ function renderSheet(md) {
   const flush = () => {
     if (!table) return;
     const [head, , ...body] = table;
-    html += `<div class="wrap"><table><thead><tr>${cells(head, 'th')}</tr></thead><tbody>`
+    html += `<div class="card wrap"><table><thead><tr>${cells(head, 'th')}</tr></thead><tbody>`
       + body.map((r) => `<tr>${cells(r, 'td')}</tr>`).join('') + '</tbody></table></div>';
     table = null;
   };
@@ -131,7 +106,7 @@ function renderSheet(md) {
     const h = line.match(/^(#+) (.*)/);
     if (h?.[1] === '##') { html += `${open}<section><h2>${inline(h[2])}</h2>`; open = '</section>'; }
     else if (h?.[1] === '###') html += `<h3>${inline(h[2])}</h3>`;
-    else if (!h && line.trim() && open) html += `<p>${inline(line)}</p>`;
+    else if (!h && line.trim() && open) html += `<p class="quiet">${inline(line)}</p>`;
   }
   flush();
   $('sheet').innerHTML = html + open;
