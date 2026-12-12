@@ -8,6 +8,8 @@
 - When end-to-end testing a product, be picky about the UI you see and be obsessed with pixel perfection.
   If something clearly looks off, even if it is not directly related to what you are doing, try to get it fixed along the way.
   Design and test every UI change for both mobile and desktop.
+- A list I edit in a UI is a list of items, each its own field with a remove button, plus an Add button.
+  Never one text box with an item per line or commas, even though it is less code.
 - Apply that same high standard to engineering excellence: lint, test failures, and test flakiness.
   If you see one, even if it is not caused by what you are working on right now, still get it fixed.
 - Before using "dynamic workflows", "ultra code" or any harness feature that immediately spawns a large swarm of subagents, always explain the tradeoffs and ask the user for explicit approval.
