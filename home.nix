@@ -45,23 +45,11 @@ in
     # non-personal machines (e.g. a server).
     (if usePersonalSetup then texliveFull else texliveBasic)
   ] ++ lib.optionals (!isDarwin) linuxNixTools
-    # The npm-backed CLIs' ~/.local/bin launchers shebang into `node`, so
-    # Node needs to stay on PATH after install, not just during it - unlike
-    # macOS, where the Homebrew
-    # formula's own `node` dependency covers this. gnutar/gzip: codex's
-    # installer shells out to `tar -xzf` to unpack its own download, and a
-    # genuinely minimal Ubuntu base image (unlike Docker Hub's ubuntu:22.04) can
-    # lack those binaries entirely - Nix-managed here so they're always present
-    # rather than assumed from the base image.
+    # npm launchers in ~/.local/bin shebang into `node` (Homebrew covers it on
+    # macOS); codex's installer needs `tar -xzf`, which a minimal Ubuntu lacks.
     ++ lib.optionals (!isDarwin) [ nodejs gnutar gzip ];
-  # Fast-moving tools.nix entries with a verified non-interactive install
-  # path (see tools.nix's nativeInstallUrl/nativeInstallNpmPackage comments
-  # for each tool's evidence). Skips the install when the binary is already
-  # present, so a rebuild with network access already spent doesn't re-fetch
-  # every time. Runs on both platforms: sel.nativeInstallTools is empty on
-  # macOS except for the rare tool with no Homebrew formula at all
-  # (hasHomebrew = false in tools.nix, e.g. no-mistakes) - everything else
-  # stays Homebrew-managed there, per tool-selection.nix's useNative.
+  # tools.nix entries with a native installer, skipped once their binary is
+  # there. On macOS only those with hasHomebrew = false (tool-selection.nix).
   home.activation.installNativeTools =
     lib.hm.dag.entryAfter [ "writeBoundary" ] (lib.concatMapStrings (t: ''
       if [ ! -x "$HOME/.local/bin/${sel.nativeInstallBinName t}" ]; then
@@ -75,38 +63,14 @@ in
           }
         else
           (
-            # install.sh scripts (herdr's included) shell out to their own
-            # curl/coreutils/tar calls internally, so both the outer curl and
-            # the piped-in script need those on PATH - export, don't prefix,
-            # so it covers the whole pipeline instead of just curl.
-            # $HOME/.local/bin is included so codex's installer sees its
-            # target dir already on PATH and skips rewriting a shell profile;
-            # nodejs's bin is included for the npm branch below, which needs
-            # `node`/`npm` present to do anything. gnutar/gzip's bins are included because codex's
-            # installer hard-requires `tar -xzf` to unpack its own download,
-            # and a genuinely minimal base image's PATH (appended after this
-            # list) may not have them - see home.packages' entries above.
+            # exported, not prefixed, so the piped-in install.sh gets it too.
+            # ~/.local/bin on PATH stops codex's installer editing a shell rc.
             export PATH="${pkgs.curl}/bin:${pkgs.coreutils}/bin:${pkgs.gawk}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:${pkgs.nodejs}/bin:$HOME/.local/bin:$PATH"
-            # CODEX_NON_INTERACTIVE: skips codex's installer prompts (safe
-            # no-op for the other tools, which don't read it).
-            # NPM_CONFIG_PREFIX: nodejs's own npm prefix lives in the
-            # read-only /nix/store, so a plain `npm install -g` would fail;
-            # pointing it at ~/.local lands binaries in $HOME/.local/bin,
-            # same as every other native install here. Still required even
-            # though home.sessionVariables now exports the same value: the
-            # generated activate script runs with its own curated env and
-            # never sources hm-session-vars.sh (verified - no EDITOR or
-            # CLICOLOR in it either), so nothing from sessionVariables is in
-            # scope here. Keep both in sync.
+            # npm's own prefix is the read-only /nix/store. Same value as
+            # home.sessionVariables, which activation never sources: keep in sync.
             export CODEX_NON_INTERACTIVE=1
             export NPM_CONFIG_PREFIX="$HOME/.local"
-            # treehouse's install.sh picks its target with `[ -w "$INSTALL_DIR" ]`
-            # *before* it mkdir -p's, so on a machine where ~/.local/bin does
-            # not exist yet it falls through to a `sudo mv` into
-            # /usr/local/bin - which can only fail inside a non-interactive
-            # activation. Create the directory once here rather than relying
-            # on an earlier tool in this loop having created it as a side
-            # effect.
+            # treehouse's install.sh falls back to `sudo mv` when the dir is missing
             mkdir -p "$HOME/.local/bin"
             set -o pipefail
             ${if t.nativeInstallUrl or null != null then ''
