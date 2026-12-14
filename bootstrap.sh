@@ -87,25 +87,16 @@ if [ "$PLATFORM" = darwin ]; then
   # (Determinate adds nix to new shells' PATH) and re-run ./bootstrap.sh.
 else
   echo "==> Step 3: first home-manager switch"
-  # Standalone home-manager runs as the normal user - no root, no sudo, and
-  # no /etc/gitconfig trust step (that step exists on macOS only because
-  # darwin-rebuild runs as root). home-manager doesn't exist yet on a fresh
-  # machine, so run it this once from the version locked in this repo's
-  # flake.lock (--inputs-from); after this, rebuild.sh calls the installed
-  # `home-manager` command directly.
-  # --impure: flake.nix reads the username out of the exported DOTFILES_USER
-  # (see setup-env.sh). No sudo here, so the export carries through as-is.
+  # As the normal user, so no sudo or /etc/gitconfig step. Not installed yet,
+  # so run once from flake.lock; rebuild.sh calls the installed one after.
+  # --impure: flake.nix reads DOTFILES_USER (setup-env.sh).
   nix run --inputs-from ~/.dotfiles home-manager -- \
     switch --impure --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
 
   echo "==> Step 4: make zsh the login shell"
-  # home.nix configures programs.zsh and nothing else, so on a box that still
-  # logs you into /bin/bash none of it is ever sourced: no aliases, and - the
-  # one that actually bites - no SSH_AUTH_SOCK, because home-manager's
-  # services.ssh-agent module only injects that export into the shells it
-  # manages. The systemd ssh-agent runs, but bash can't see it, so every
-  # git pull re-prompts for the key passphrase. macOS already logs into zsh,
-  # hence Linux-only. This and step 5 are the only steps here needing sudo.
+  # home.nix configures zsh only, so a bash login gets no SSH_AUTH_SOCK and
+  # every git pull asks for the passphrase (AGENTS.md). macOS logs into zsh.
+  # This and step 5 are the only steps here needing sudo.
   ZSH_BIN="$HOME/.nix-profile/bin/zsh"
   CURRENT_SHELL="$(getent passwd "$DOTFILES_USER" | cut -d: -f7)"
   if [ "$CURRENT_SHELL" = "$ZSH_BIN" ]; then
