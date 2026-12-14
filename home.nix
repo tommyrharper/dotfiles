@@ -374,27 +374,16 @@ in
       ''
   );
 
-  # herdr has no built-in declarative/config-file way to enable its agent
-  # integrations (confirmed via `herdr integration --help`: install is the
-  # only path) - so this runs the same `herdr integration install <target>`
-  # a user would type by hand, on every rebuild, so it survives across
-  # machines instead of being a manual one-off. `herdr integration install`
-  # is itself idempotent (re-running it just overwrites the hook file with
-  # the current version) and always exits 0 whether or not the target
-  # agent's own CLI is present, so no pre-check for that is needed here.
-  # herdr itself is declared in tools.nix (platform = "all") but lands in a
-  # different place per OS - Homebrew on macOS, $HOME/.local/bin via
-  # installNativeTools on Ubuntu - and activation runs with a curated PATH
-  # that includes neither by default, so both are added explicitly (same
-  # lesson as loginctl above: never assume a bare command resolves here).
-  # Ordered after installNativeTools on both platforms now that entry exists
-  # on both (see above) - a no-op ordering on macOS today since herdr itself
-  # never goes through installNativeTools there, but keeps the two activation
-  # scripts in one consistent, deterministic order everywhere.
-  # The claude target appends a hook to ~/.claude/settings.json (the tracked
-  # file, via symlink) with this machine's absolute home path, and skips it
-  # only on an exact match - so each machine adds its own entry, dead on every
-  # other machine. herdr-claude-hooks.jq rewrites it to $HOME and dedupes.
+  # herdr has no declarative integration config (`herdr integration install`
+  # is the only path), so every rebuild runs it. It is idempotent and exits 0
+  # whether or not the target agent's CLI exists, so nothing is pre-checked.
+  # herdr is in Homebrew on macOS and ~/.local/bin on Ubuntu, neither on
+  # activation's curated PATH, so both are added. After installNativeTools,
+  # which installs it on Ubuntu, in the same order on both platforms.
+  # The claude target appends a hook to ~/.claude/settings.json (tracked, via
+  # symlink) with this machine's absolute home, skipped only on an exact
+  # match, so every machine would add its own; herdr-claude-hooks.jq rewrites
+  # it to $HOME and dedupes.
   home.activation.installHerdrAgentIntegrations = lib.hm.dag.entryAfter [ "writeBoundary" "installNativeTools" ] ''
     export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
     if command -v herdr >/dev/null 2>&1; then
