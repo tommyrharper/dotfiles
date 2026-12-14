@@ -8,12 +8,7 @@
 #   dotfiles_require_setup_env "$DIR"   # sets DOTFILES_SETUP, BLOCKCHAIN_DEV,
 #                                       # DOTFILES_FLAKE_SUFFIX, DOTFILES_USER
 #
-# Why read .env out here rather than from flake.nix: Nix evaluates this repo as
-# a git tree, so an untracked file never reaches the store and
-# `builtins.readFile ./.env` would fail to find it. The profile is a closed set,
-# so flake.nix exposes one output per combination (see its `setups` list) and
-# the choice is made here. A username is not a closed set, so it travels as an
-# environment variable instead, and both callers build with --impure.
+# Not read in flake.nix: an untracked file never reaches the Nix store.
 
 # Fails - loudly, and without touching anything - unless $1/.env names a valid
 # setup. Both callers gate on this before any install, symlink, or switch: a
