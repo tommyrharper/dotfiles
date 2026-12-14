@@ -1,11 +1,5 @@
-# Turns ./tools.nix's per-tool metadata into concrete package lists for one
-# target. Shared by configuration.nix (currentPlatform = "macos", always) and
-# home.nix (currentPlatform derived per Linux homeConfigurations output from
-# pkgs.stdenv.hostPlatform) so the three-decision selection logic - is the
-# tool enabled, does it apply here, which installer owns it - lives in one
-# place instead of drifting between the macOS and Ubuntu paths.
-#
-# See README.md ("Package metadata") for the full field/selection reference.
+# ./tools.nix into package lists for one platform, shared by configuration.nix
+# and home.nix. Reference: README.md ("Package metadata").
 { lib, usePersonalSetup, blockchainDev, currentPlatform }:
 
 let
@@ -28,18 +22,10 @@ let
     && t.updatePolicy == "stable"
     && t.platform != "macos";
 
-  # Does this tool actually have a Homebrew formula/cask to install? Every
-  # entry defaults to true; no-mistakes is the first to set it false (no
-  # formula, no tap - see its tools.nix comment), which is what keeps it out
-  # of useHomebrew below instead of landing in homebrew.brews as a formula
-  # that doesn't exist.
   hasHomebrew = t: t.hasHomebrew or true;
 
-  # Decision 3b: on macOS, tools that apply to macOS use Homebrew when they
-  # are either fast-moving or macOS-specific. A platform=all/updatePolicy=fast
-  # tool is Homebrew-managed only because currentPlatform is "macos" right
-  # now, not because Homebrew is inherently "the" fast-package installer -
-  # and only when the tool actually has a Homebrew formula/cask at all.
+  # Decision 3b: on macOS, fast-moving or macOS-only tools use Homebrew,
+  # if they have a formula.
   useHomebrew = t:
     currentPlatform == "macos"
     && isForCurrentPlatform t

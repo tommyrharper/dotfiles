@@ -1,11 +1,6 @@
 { user, lib, pkgs, usePersonalSetup, blockchainDev, ... }:
 
 let
-  # The only OS this config installs onto today. Passed into the shared
-  # ./tool-selection.nix predicates (also used by home.nix's Linux outputs)
-  # so that Ubuntu support is a per-output data value, not a restructuring
-  # of the tool ontology. See README.md ("Package metadata") for the full
-  # field/selection-logic reference.
   currentPlatform = "macos";
   sel = import ./tool-selection.nix { inherit lib usePersonalSetup blockchainDev currentPlatform; };
 in
