@@ -63,13 +63,8 @@ if [ "$PLATFORM" = darwin ]; then
     || sudo git config -f /etc/gitconfig --add safe.directory "$DIR"
 
   echo "==> Step 4: first darwin-rebuild switch"
-  # darwin-rebuild doesn't exist yet on a fresh machine, so run it straight
-  # from the flake this once. After this, rebuild.sh works normally.
-  # --inputs-from takes nix-darwin from this repo's flake.lock, so the release
-  # is pinned only in flake.nix.
-  # sudo resets PATH to a secure default that excludes /nix/.../bin, so a
-  # freshly installed `nix` would not be found under sudo even though it's
-  # on PATH here. Resolve the absolute path first and invoke that instead.
+  # Not installed yet, so run once from flake.lock (--inputs-from).
+  # sudo's PATH lacks /nix, so nix is called by its absolute path.
   NIX_BIN="$(command -v nix)"
   FLAKE_HOST_LABEL="$(sed -nE 's/^[[:space:]]*hostLabel = "([^"]+)";.*/\1/p' "$DIR/flake.nix" | head -n1)"
   if [ -z "$FLAKE_HOST_LABEL" ]; then
@@ -106,11 +101,8 @@ else
     # and nothing else, so a bad one locks you out of the machine entirely.
     echo "    WARNING: $ZSH_BIN does not start - leaving the login shell as $CURRENT_SHELL" >&2
   else
-    # chsh rejects any shell missing from /etc/shells. Fault-isolated on
-    # purpose: this step needs sudo, and everything above it has already
-    # succeeded by now - a box where sudo is absent or denied should get a
-    # warning plus the command to run by hand, not a set -e abort that reads
-    # as "the whole bootstrap failed".
+    # chsh rejects a shell missing from /etc/shells. Without sudo, a warning
+    # and the command to run, not a failed bootstrap.
     if { grep -qxF "$ZSH_BIN" /etc/shells \
            || echo "$ZSH_BIN" | sudo tee -a /etc/shells >/dev/null; } \
        && sudo chsh -s "$ZSH_BIN" "$DOTFILES_USER"; then
@@ -124,12 +116,8 @@ else
   fi
 
   echo "==> Step 5: uidmap, for the rootless Docker daemon home.nix runs"
-  # home.nix runs dockerd-rootless as a systemd --user service. Everything it
-  # needs comes from pkgs.docker except setuid newuidmap/newgidmap:
-  # rootlesskit execs them by name to apply this user's /etc/subuid range,
-  # and a Nix store binary can never be setuid, so this one package has to
-  # come from apt as root. Fault-isolated like step 4 - a box without sudo
-  # should get the command to run by hand, not a failed bootstrap.
+  # rootlesskit needs setuid newuidmap/newgidmap, which Nix cannot make
+  # (README.md, "Rootless Docker"). Fault-isolated like step 4.
   if command -v newuidmap >/dev/null 2>&1; then
     echo "    newuidmap already present, nothing to do"
   elif sudo apt-get install -y uidmap; then
