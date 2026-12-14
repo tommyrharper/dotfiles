@@ -5,14 +5,8 @@
 #   1. The set of languages does not silently shrink. `:LazyExtras` rewrites
 #      that file wholesale, so a stray toggle is a one-character diff that is
 #      easy to miss in review.
-#   2. lang.nix needs two things from tools.nix. Its server (`nil`) is a mason
-#      package with no prebuilt binary, so mason builds it from source with
-#      cargo - drop cargo and Nix support dies with a build error. Its linter
-#      (`statix`) mason never installs at all: lang.nix wires it into nvim-lint
-#      but, unlike the docker and markdown extras, adds nothing to mason's
-#      ensure_installed, so nvim-lint reports "error running statix" on every
-#      .nix buffer unless tools.nix supplies it. rust-analyzer is here for the
-#      same class of reason: lang.rust mason-installs only the debugger.
+#   2. tools.nix keeps cargo, statix and rust-analyzer for the extras
+#      (AGENTS.md, Neovim).
 #
 # Static checks on purpose: no nvim, no network, no plugin install needed.
 set -u
