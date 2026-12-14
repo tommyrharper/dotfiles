@@ -1,25 +1,14 @@
 #!/usr/bin/env bash
 # Ubuntu 22.04 LTS support checks: the Linux homeConfigurations outputs
 # evaluate to real derivations, and none of the Linux-only work they carry
-# reaches macOS. The macOS half exists because a past Ubuntu-port attempt
-# broke it by editing lines home.nix shares between platforms (the
-# gitverify alias, the ai-fill-buffer prompt) without gating them per
-# platform - harmless on macOS at runtime, but still wrong.
-# See tool-selection.nix and home.nix.
+# reaches macOS.
 set -u
 
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# macOS isolation. These three checks replace a pinned drvPath of the whole
-# darwin-system derivation. That hash covered everything macOS builds, so
-# every deliberate change - a new tools.nix entry, a new zsh alias - moved it
-# and the constant had to be rewritten in the same commit: ~30 re-pins since
-# the Ubuntu port, none of which caught a leak, and any two PRs in flight
-# conflicted on that one line by construction. The property the pin stood in
-# for is "no Linux-only work reaches macOS", so assert that directly, deriving
-# what counts as Linux-only from tools.nix and from the evaluated config
-# rather than from a snapshot. Adding a tool changes nothing below.
+# macOS isolation, derived from tools.nix and the evaluated config rather than
+# a pinned drvPath (AGENTS.md), so adding a tool changes nothing below.
 #
 # mac and mac-basic cover both usePersonalSetup values; the -blockchain
 # profiles differ only in which personal tools are selected, which is a scope
