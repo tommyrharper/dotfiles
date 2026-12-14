@@ -98,9 +98,7 @@ skill_dir_for_target() {
     codex) echo "$HOME/.agents/skills/$name" ;;
     claude) echo "$HOME/.claude/skills/$name" ;;
     opencode)
-      # opencode natively reads ~/.agents/skills and ~/.claude/skills as
-      # "global compatibility" sources (see README) - no separate copy is
-      # required, so treat either as satisfying the opencode target.
+      # either directory counts for opencode (see skill_agent_slug)
       if [ -e "$HOME/.agents/skills/$name" ]; then
         echo "$HOME/.agents/skills/$name"
       elif [ -e "$HOME/.claude/skills/$name" ]; then
