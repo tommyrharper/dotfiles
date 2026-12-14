@@ -5,63 +5,24 @@
 # Selection logic that reads this table lives in ./tool-selection.nix,
 # consumed by configuration.nix (macOS) and home.nix (Ubuntu).
 [
-  # Fast-moving CLI agents wanted on every machine - track upstream closely,
-  # so Homebrew rather than a pinned nixpkgs version.
-  # nativeInstallUrl: each of these ships an official installer script that is
-  # non-interactive and checksum-/registry-verified when no /dev/tty is
-  # attached (confirmed by running each live in a clean Ubuntu 22.04
-  # container - see tool-selection.nix's nativeInstallUrl helper and
-  # home.nix's installNativeTools activation script for how CODEX_NON_INTERACTIVE,
-  # NPM_CONFIG_PREFIX, and the pre-populated ~/.local/bin PATH keep all of
-  # these out of shell-rc-mutation branches):
-  # - claude-code: claude.ai/install.sh drops straight to ~/.local/bin/claude
-  #   with no prompts and no rc edits, tty or not.
-  # - codex: chatgpt.com/codex/install.sh only rewrites a shell profile when
-  #   its target bin dir isn't already on $PATH; CODEX_NON_INTERACTIVE=1 also
-  #   skips its "start now?"/uninstall-conflict prompts.
-  # - cursor-agent: cursor.com/install drops the `agent` launcher into
-  #   ~/.local/bin and relies on that directory being on PATH, which this
-  #   activation script already guarantees.
-  # nativeInstallBinName: the launcher binary these two installers actually
-  # produce in ~/.local/bin differs from the tools.nix entry name (upstream
-  # naming, not ours) - home.nix's "already installed" skip check needs the
-  # real binary name or it would re-run the installer on every rebuild.
+  # Fast-moving CLI agents wanted on every machine: Homebrew, not pinned nixpkgs.
+  # nativeInstallUrl installers run without a tty and edit no shell rc while
+  # ~/.local/bin is on PATH (home.nix's installNativeTools ensures it;
+  # CODEX_NON_INTERACTIVE=1 skips codex's prompts).
+  # nativeInstallBinName: the binary the installer makes, which installNativeTools
+  # checks to skip reinstalling on every rebuild.
   { name = "claude-code"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; nativeInstallUrl = "https://claude.ai/install.sh"; nativeInstallBinName = "claude"; }
   { name = "codex"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; nativeInstallUrl = "https://chatgpt.com/codex/install.sh"; }
   { name = "cursor-agent"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; brewName = "cursor-cli"; nativeInstallUrl = "https://cursor.com/install"; nativeInstallBinName = "agent"; }
   { name = "herdr"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallUrl = "https://herdr.dev/install.sh"; }
-  # skills has no install.sh upstream at all - just the npm package of the
-  # same name - so it uses nativeInstallNpmPackage instead of nativeInstallUrl.
+  # npm only, no install.sh
   { name = "skills"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "skills"; }
-  # gnhf's homebrew-core formula depends on node like the others above (via
-  # Homebrew's own dependency resolution); its own npm package of the same
-  # name (bin: gnhf) covers Ubuntu the same way skills does.
   { name = "gnhf"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "gnhf"; }
-  # opencode's homebrew-core formula depends on node and ripgrep, resolved by
-  # Homebrew itself on macOS; its own install.sh installs to a fixed
-  # $HOME/.opencode/bin with no PATH-override env var, so it doesn't fit this
-  # loop's ~/.local/bin convention. Its npm package (opencode-ai, bin:
-  # opencode) covers Ubuntu the same way skills/gnhf do instead.
+  # npm, not its install.sh, which always installs to ~/.opencode/bin
   { name = "opencode"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "opencode-ai"; }
-  # no-mistakes has neither a Homebrew formula (`brew info no-mistakes` ->
-  # "No available formula", and the kunchenguid/homebrew-no-mistakes tap
-  # doesn't exist) nor an npm package - its only fresh-machine install path
-  # is its own install.sh. hasHomebrew = false tells tool-selection.nix's
-  # useHomebrew/useNative to route it through the native installer on macOS
-  # too, not just Ubuntu - the first platform=all/fast tool that needs that
-  # (see home.nix's installNativeTools, which now runs on both platforms).
+  # no Homebrew formula or npm package: its install.sh on macOS too
   { name = "no-mistakes"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallUrl = "https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh"; hasHomebrew = false; }
-  # treehouse (git worktree pool manager) does have a real homebrew-core
-  # formula (`brew info treehouse` -> homebrew/core, "Manage worktrees
-  # without managing worktrees", homepage github.com/kunchenguid/treehouse),
-  # so it keeps the default hasHomebrew = true and stays Homebrew-managed on
-  # macOS like the rest of this group. Ubuntu uses its own install.sh, which
-  # drops a single static Go binary into ~/.local/bin whenever that directory
-  # is already on $PATH (installNativeTools exports it before running the
-  # script) and never edits a shell rc file. Not nativeInstallNpmPackage: the
-  # npm package named "treehouse" is an unrelated React state library, not
-  # this tool. Not a plain nixName entry either - nixpkgs has no treehouse
-  # attribute (verified with builtins.hasAttr against this flake's nixpkgs).
+  # not npm: "treehouse" there is an unrelated React library; not in nixpkgs
   { name = "treehouse"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallUrl = "https://kunchenguid.github.io/treehouse/install.sh"; }
   { name = "claude-agent-acp"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "@agentclientprotocol/claude-agent-acp"; hasHomebrew = false; }
   { name = "codex-acp"; scope = "basic"; platform = "all"; updatePolicy = "fast"; nativeInstallNpmPackage = "@agentclientprotocol/codex-acp"; }
