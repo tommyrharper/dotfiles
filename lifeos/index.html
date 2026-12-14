@@ -28,6 +28,15 @@ td.dim, .none { color: var(--muted); }
 #sheet td:first-child { min-width: 8rem; }
 code { background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: .3rem; padding: .05rem .3rem; }
 @media (max-width: 30rem) { .scope { display: none; } th, td { padding: .6rem .7rem; } }
+/* on a phone a cheat sheet row stacks: the command full width, then what it does, then its platform or notes */
+@media (max-width: 30rem) {
+  #sheet thead { display: none; }
+  #sheet tr { display: block; padding: .6rem .7rem; border-top: 1px solid var(--line); }
+  #sheet tbody tr:first-child { border-top: 0; }
+  #sheet td { display: block; padding: 0; border: 0; min-width: 0; }
+  #sheet td + td { margin-top: .25rem; }
+  #sheet td:nth-child(3) { color: var(--muted); font-size: .85rem; }
+}
 </style>
 </head>
 <body>
