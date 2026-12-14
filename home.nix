@@ -84,12 +84,7 @@ in
               # look, whatever XDG vars the activation env happens to carry.
               UV_TOOL_BIN_DIR="$HOME/.local/bin" ${pkgs.uv}/bin/uv tool install ${lib.escapeShellArg t.nativeInstallUvTool}
             ''}
-          # Fault isolation: activation scripts run under `set -e`, so one
-          # tool's install failing (e.g. a transient network error, or an
-          # installer's own environment check) would otherwise abort every
-          # later tool in this same loop without ever attempting them. Each
-          # tool's block is independently caught and reported loudly instead
-          # - a silent partial install would be worse than a visible one.
+          # under `set -e` one failed install would skip every later tool
           ) || echo "WARNING: native install of ${t.name} failed (exit $?) - continuing with remaining tools" >&2
         fi
       fi
@@ -111,12 +106,8 @@ in
     # not look there by itself. `$(id -u)` is expanded when hm-session-vars.sh
     # is sourced, so it stays correct for whichever uid the shell runs as.
     DOCKER_HOST = "unix:///run/user/$(id -u)/docker.sock";
-    # Same prefix installNativeTools uses above, but exported into every
-    # shell so an interactive `npm root -g` / `npm install -g` agrees with
-    # where the npm-backed tools actually live. Without it npm resolves the
-    # global prefix from its own read-only /nix/store nodejs, so `npm root -g`
-    # points at the wrong tree and `npm install -g` fails.
-    # macOS gets these tools from Homebrew and must stay untouched.
+    # installNativeTools' prefix, so `npm install -g` in a shell works too;
+    # npm's own is the read-only /nix/store. macOS uses Homebrew.
     NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.local";
   };
 
@@ -152,12 +143,7 @@ in
       zle -N clear-buffer
       bindkey '^[[107;6u' clear-buffer
 
-      # One-shot codex ask. codex exec writes its banner, sandbox warnings,
-      # hook lines and token count to stderr and only the final answer to
-      # stdout, so a plain alias buries a one-line answer in ten lines of
-      # chrome. Drop stderr, but keep it for the run that actually failed -
-      # auth and network errors live there too, and swallowing them would
-      # leave a failed ask printing nothing at all.
+      # One-shot codex ask: only the answer, except stderr when it fails.
       askcodex() {
         local err ret
         err=$(mktemp)
@@ -168,13 +154,8 @@ in
         return ret
       }
 
-      # thefuck ships a `fuck` script that only prints "put eval $(thefuck
-      # --alias) in your ~/.zshrc" - the working `fuck` is a shell function
-      # that eval emits, and nothing here emitted it. Eval at startup costs a
-      # ~170ms python boot in every shell, so emit it on first use instead:
-      # unfunction first, so a missing thefuck fails with command-not-found
-      # rather than recursing into this stub forever. $+commands is a hash
-      # lookup, not a fork - thefuck is platform = "macos" in tools.nix.
+      # `thefuck --alias` costs ~170ms a shell, so it runs on first use.
+      # unfunction first, so a missing thefuck cannot recurse into this stub.
       if (( $+commands[thefuck] )); then
         fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
       fi
@@ -362,24 +343,15 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  # ~/.ssh/config itself is NOT managed - Colima and other tools rewrite it
-  # freely, and rebuild must never overwrite or regenerate it. Instead we
-  # symlink two dotfiles-owned fragments and idempotently Include them (see
-  # activation script below). Safe cross-machine defaults live in the
-  # committed, per-platform dotfiles.config.public.{darwin,linux}; per-host
-  # secrets live in the gitignored dotfiles.config.private (copy from
-  # dotfiles.config.private.example) - see README.md "SSH config".
+  # ~/.ssh/config is not managed (Colima and others rewrite it): these
+  # fragments are Included by the activation below (README.md, "SSH config").
   home.file.".ssh/dotfiles.config.public".source =
     config.lib.file.mkOutOfStoreSymlink
       "${dotfiles}/home/.ssh/dotfiles.config.public.${if isDarwin then "darwin" else "linux"}";
   home.file.".ssh/dotfiles.config.private".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.ssh/dotfiles.config.private";
 
-  # Prepend Include lines for the two fragments above into ~/.ssh/config if
-  # they aren't already there, so a fresh machine gets them wired in on the
-  # first rebuild with no manual paste. Prepended (not appended) so dotfiles
-  # defaults load first and Colima/other tools can keep appending to the
-  # bottom of the file untouched. Never touches existing content otherwise.
+  # Prepended, so these defaults load first and other tools keep appending.
   home.activation.sshIncludeDotfilesFragments = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ssh_dir="$HOME/.ssh"
     ssh_config="$ssh_dir/config"
