@@ -182,13 +182,8 @@ test_linux_npm_config_prefix_exported() {
     echo "skip: nix not found for NPM_CONFIG_PREFIX check"
     return 0
   fi
-  # installNativeTools exports NPM_CONFIG_PREFIX only inside its own
-  # activation script, so without this every normal shell still resolves
-  # `npm root -g` to the read-only /nix/store nodejs prefix instead of
-  # ~/.local/lib/node_modules where skills/gnhf actually live.
-  # home.sessionVariables lands it in hm-session-vars.sh, which zsh
-  # sources from .zshenv, so it holds for every shell after a fresh
-  # bootstrap. It must stay Linux-only: macOS gets these tools via Homebrew.
+  # NPM_CONFIG_PREFIX in every Linux shell, or `npm root -g` is the read-only
+  # /nix/store prefix. Not on macOS, which uses Homebrew.
   local system value names
   for system in x86_64-linux aarch64-linux; do
     value=$(cd "$ROOT" && nix eval --impure --raw ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.sessionVariables.NPM_CONFIG_PREFIX" 2>/dev/null) \
@@ -405,15 +400,9 @@ test_linux_native_install_fault_isolation() {
     echo "skip: nix not found for Linux fault-isolation check"
     return 0
   fi
-  # Activation scripts run under set -e: without per-tool isolation, one
-  # tool's install failing aborts every later tool in the same
-  # concatMapStrings loop before it's ever attempted (this is exactly how
-  # codex's real "tar is required" failure also took down herdr, ordered
-  # right after it - see AGENTS.md). Replace each tool's real network
-  # install command with a deterministic local stand-in (no network needed):
-  # codex is forced to fail, and the nearby installer fixtures are forced to succeed.
-  # A correct activation script still installs the checked survivors and reports the
-  # codex failure loudly instead of aborting silently.
+  # Under set -e one failed install must not skip the rest (AGENTS.md). Local
+  # stand-ins replace the installers: codex fails, its neighbours succeed, and
+  # the script must install them and report codex.
   local current_system system data patched tmp_home out exit_code bin
   current_system=$(nix eval --impure --raw --expr builtins.currentSystem 2>/dev/null)
   for system in x86_64-linux aarch64-linux; do
@@ -657,13 +646,8 @@ test_linux_rootless_docker_service() {
     echo "skip: nix not found for rootless Docker check"
     return 0
   fi
-  # Docker on Linux is a rootless `systemd --user` daemon, not the usual
-  # root /var/run/docker.sock one: the ExecStart must be pkgs.docker's own
-  # dockerd-rootless (the same package home.packages installs the CLI from,
-  # so daemon and client never drift), and DOCKER_HOST has to point the CLI
-  # at the per-uid socket it actually listens on, or every `docker` command
-  # silently talks to a root socket that isn't there. See README.md
-  # ("Rootless Docker").
+  # Rootless Docker: pkgs.docker's dockerd-rootless, from the CLI's package,
+  # and DOCKER_HOST at its per-uid socket (README.md, "Rootless Docker").
   local system docker_path exec_start wanted_by docker_host names
   for system in x86_64-linux aarch64-linux; do
     docker_path=$(cd "$ROOT" && nix eval --impure --raw --impure --expr "
@@ -730,13 +714,8 @@ test_uv_selected_on_both_platforms() {
     echo "skip: nix not found for uv selection check"
     return 0
   fi
-  # uv is platform = "all" + updatePolicy = "stable", so tool-selection.nix's
-  # useNix claims it on BOTH targets - but they arrive by different routes,
-  # and the macOS one is easy to get wrong: home.nix only appends nixTools on
-  # its Linux branch, so uv reaches macOS through configuration.nix's
-  # environment.systemPackages and is legitimately absent from the macOS
-  # home.packages. Asserting that absence would therefore hold no matter how
-  # uv were configured and would prove nothing; assert the real route instead.
+  # uv is Nix on both, but on macOS through configuration.nix's
+  # environment.systemPackages, not home.packages: assert that route.
   local system names darwin_system_pkgs brews casks
   for system in x86_64-linux aarch64-linux; do
     names=$(cd "$ROOT" && nix eval --impure --json ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.packages" \
@@ -803,13 +782,8 @@ test_python3_linux_only_for_mason() {
     echo "skip: nix not found for python3 selection check"
     return 0
   fi
-  # mason installs nvim's PyPI-backed packages into a venv, which needs a
-  # python3 with ensurepip. Ubuntu's system one has none, so Nix supplies it
-  # there. macOS already has a working python3 from the Xcode Command Line
-  # Tools - the same arrangement as the gcc/gnumake/pkg-config entries above -
-  # and adding a Nix python3 to the macOS config would not be harmless: its
-  # environment.systemPackages sits ahead of /usr/bin in the PATH, so it would
-  # silently shadow the system interpreter on a machine nobody asked to change.
+  # mason's venvs need ensurepip, which Ubuntu's python3 lacks. On macOS a Nix
+  # python3 would shadow the Xcode one on PATH, so it is left out there.
   local system names darwin_system_pkgs
   for system in x86_64-linux aarch64-linux; do
     names=$(cd "$ROOT" && nix eval --impure --json ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.packages" \
