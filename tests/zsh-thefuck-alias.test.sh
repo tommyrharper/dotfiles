@@ -2,17 +2,10 @@
 # `fuck` must correct the previous command, and must not cost anything in the
 # shells that never call it.
 #
-# The trap this guards: thefuck installs a `fuck` executable whose only job is
-# to print "put eval $(thefuck --alias) in your ~/.zshrc". The real `fuck` is a
-# shell function that eval emits, so having the tool on PATH proves nothing -
-# this config has to emit it. It does that on first call rather than at startup
-# (the eval boots python, ~170ms per shell), which puts a stub function named
-# `fuck` in the way: forget to unfunction it before the eval and a missing
-# thefuck makes it call itself forever instead of failing.
-#
-# thefuck itself is never run here - a stub stands in, so the test means the
-# same thing on a box that does not have it (it is platform = "macos" in
-# tools.nix).
+# The trap: thefuck's `fuck` executable only prints setup advice; the real one
+# is the function `thefuck --alias` emits, here on first call (~170ms of python
+# otherwise). The stub must unfunction itself first, or a missing thefuck
+# recurses forever. A stub stands in for thefuck.
 set -u
 
 # shellcheck source=tests/lib.sh

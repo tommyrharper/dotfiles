@@ -1,20 +1,11 @@
 #!/usr/bin/env bash
 # tdf must show pages inside a herdr pane, and must keep working outside one.
 #
-# The trap this guards: tdf chooses its image protocol from $TERM_PROGRAM
-# before it believes the terminal's own kitty-graphics reply (ratatui-image rev
-# 9564ae6 picks `tmux_proto.or(iterm2_proto).or(capability_proto)`, and
-# iterm2_proto is Some for any TERM_PROGRAM containing "WezTerm"). A herdr pane
-# inherits TERM_PROGRAM=WezTerm from the outer terminal, so tdf emits iTerm2
-# inline images; herdr renders only kitty graphics and drops them, leaving the
-# chrome and "Rendered: 100%" on screen with every page blank. Verified by
-# probing a real pane: herdr answers the kitty query with `_Gi=31;OK`, so
-# hiding TERM_PROGRAM is all it takes. Outside herdr the iTerm2 path is the one
-# that works, so the wrapper must not touch it.
-#
-# tdf itself is never run here - a stub stands in that reports the
-# TERM_PROGRAM it was given, so this means the same thing on a machine that
-# does not have tdf installed.
+# The trap: tdf trusts TERM_PROGRAM over the terminal's kitty reply
+# (ratatui-image rev 9564ae6), so in herdr, which inherits WezTerm's, it sends
+# iTerm2 images herdr drops: every page blank. herdr answers the kitty query
+# (`_Gi=31;OK`), so hiding TERM_PROGRAM is enough. Outside herdr iTerm2 works.
+# A stub stands in for tdf.
 set -u
 
 # shellcheck source=tests/lib.sh

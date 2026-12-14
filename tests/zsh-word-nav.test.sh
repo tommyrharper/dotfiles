@@ -2,12 +2,8 @@
 # Option/Alt + Left/Right must move by word in every pane, including the ones
 # `herdr --remote` opens on another machine.
 #
-# The trap this guards: home.sessionVariables sets EDITOR=nvim, and zsh reads
-# VISUAL/EDITOR for "vi" at startup to choose its default keymap. That makes
-# main viins, where Esc-b and Esc-f are undefined-key - so Esc only leaves
-# insert mode (flipping starship's prompt character) and the next letter runs
-# as a vi command. Nothing in the terminal config can fix a shell with nothing
-# bound, so the bindings have to be here and they have to hold under EDITOR.
+# The trap: EDITOR=nvim makes zsh's keymap viins, where Esc-b and Esc-f are
+# unbound, so Esc leaves insert mode and the next letter runs as a vi command.
 set -u
 
 # shellcheck source=tests/lib.sh
