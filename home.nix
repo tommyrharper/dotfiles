@@ -127,16 +127,9 @@ in
     initContent = ''
       bindkey '^f' autosuggest-accept
 
-      # Option/Alt + Left/Right move by word. home.sessionVariables sets
-      # EDITOR=nvim, and zsh reads VISUAL/EDITOR for "vi" at startup to pick
-      # its default keymap, so main is viins and Esc-b/Esc-f are unbound: Esc
-      # alone just leaves insert mode, which is the prompt character flipping
-      # from starship's success_symbol to its vicmd_symbol, and the letter
-      # after it then runs as a vi command. Herdr passes both encodings
-      # through untouched on purpose (herdr.dev/docs troubleshooting), so the
-      # binding belongs here, in the one config every pane shares - local,
-      # `herdr --remote`, or plain ssh. Terminals send one of two encodings
-      # for these keys; bind both.
+      # Option/Alt + Left/Right move by word. EDITOR=nvim makes zsh's keymap
+      # viins, where Esc-b/Esc-f are unbound. Bound here, not in herdr, so every
+      # pane gets it; both encodings terminals send.
       bindkey '^[b' backward-word          # Esc-b, what wezterm.lua sends
       bindkey '^[f' forward-word           # Esc-f
       bindkey '^[[1;3D' backward-word      # CSI 1;3D, the modified-arrow form
@@ -186,16 +179,8 @@ in
         fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
       fi
 
-      # tdf picks its image protocol from $TERM_PROGRAM before it believes the
-      # terminal's own kitty-graphics reply (ratatui-image rev 9564ae6:
-      # `tmux_proto.or(iterm2_proto).or(capability_proto)`, and iterm2_proto is
-      # Some for any TERM_PROGRAM containing "WezTerm"). A herdr pane inherits
-      # TERM_PROGRAM=WezTerm from the outer terminal, so tdf emits iTerm2
-      # inline images, which herdr drops - the chrome and "Rendered: 100%" show
-      # but every page is blank. herdr answers the kitty query with
-      # `_Gi=31;OK`, so hiding TERM_PROGRAM is enough to get real pages.
-      # Only inside herdr: outside it, WezTerm renders the iTerm2 protocol
-      # itself, and that path already works.
+      # In herdr, tdf sees the inherited TERM_PROGRAM=WezTerm and sends iTerm2
+      # images, which herdr drops (blank pages). Hidden, tdf asks and gets kitty.
       if (( $+commands[tdf] )); then
         tdf() {
           if [[ -n "''${HERDR_ENV:-}" ]]; then
