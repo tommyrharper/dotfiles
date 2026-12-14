@@ -1,18 +1,8 @@
 #!/usr/bin/env bash
-# Formatting is on demand, never on save (vim.g.autoformat = false in
-# home/.config/nvim/lua/config/options.lua). LazyVim turns format-on-save on by
-# default, and its extras map stylua to lua and nixfmt to nix - so if that flag
-# is lost, saving a one-character edit to any .lua file or to home.nix rewrites
-# the whole file. That is what this guards.
-#
-# Drives the real config through a real nvim rather than loading the spec:
-#   1. saving a buffer changes nothing, in filetypes that DO have a formatter
-#   2. <leader>cf formats the whole buffer on request
-#
-# The User VeryLazy autocmd is fired by hand. lazy.nvim only emits it once a UI
-# attaches, so under --headless neither LazyVim's keymaps nor conform's
-# BufWritePre hook would ever be installed - and then check 1 would pass for
-# the wrong reason, on a config that actually reformats on save.
+# Formatting is on demand, never on save (vim.g.autoformat = false, AGENTS.md).
+# In a real nvim: saving changes nothing, and <leader>cf formats.
+# User VeryLazy is fired by hand: headless, lazy.nvim never emits it, and the
+# save check would pass on a config that does reformat.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
