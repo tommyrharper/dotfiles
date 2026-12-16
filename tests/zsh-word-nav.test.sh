@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Option/Alt + Left/Right must move by word in every pane, including the ones
-# `herdr --remote` opens on another machine.
-#
-# The trap: EDITOR=nvim makes zsh's keymap viins, where Esc-b and Esc-f are
-# unbound, so Esc leaves insert mode and the next letter runs as a vi command.
+# Option/Alt + Left/Right must move by word in every pane, including `herdr --remote`
+# ones. EDITOR=nvim makes zsh's keymap viins, where Esc-b/Esc-f are unbound.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -28,21 +25,15 @@ nix eval --impure --raw \
   "$ROOT#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.programs.zsh.initContent" \
   >"$ZDOTDIR/.zshrc"
 
-# EDITOR is set to the real value on purpose: with it unset zsh picks the emacs
-# keymap, where Esc-b/Esc-f are already bound and the test would pass for the
-# wrong reason.
+# Real EDITOR on purpose: unset, zsh picks emacs, where Esc-b/Esc-f are pre-bound
+# and the test passes for the wrong reason.
 lookup() {
   HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic "bindkey '$1'" 2>/dev/null
 }
 
-# Which keymap `main` resolves to is environment-dependent, and both answers
-# are a real shell: "nvim" contains "vi", so zsh picks viins on a box with no
-# global rc, while macOS's /etc/zshrc runs `bindkey -e` before any user rc and
-# pins emacs there. Pinning one of them here would just re-test zsh's own
-# startup rules and fail on the other platform. What Option+arrow actually
-# depends on is the four sequences below being bound in whatever `main` is -
-# and on emacs, where Esc-b/Esc-f come pre-bound, the CSI pair is the half that
-# only this config provides.
+# `main` is viins on a bare box but emacs on macOS (/etc/zshrc runs `bindkey -e`),
+# so check the four sequences are bound in whatever `main` is. On emacs the CSI pair
+# is the half only this config provides.
 keymap=$(HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic 'bindkey -lL main' 2>/dev/null)
 [ -n "$keymap" ] \
   || fail "could not read the main keymap; zsh did not start with this config, so nothing below is being tested"

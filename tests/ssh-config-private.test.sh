@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Covers the SSH fragment model in home.nix: ~/.ssh/config itself is never
-# managed (Colima and other tools must be free to rewrite it) - only two
-# dotfiles-owned fragments are symlinked in and Included idempotently by an
-# activation script. See home.nix and README.md "SSH config".
+# SSH fragment model (home.nix, README.md "SSH config"): ~/.ssh/config is never
+# managed; two fragments are symlinked and Included idempotently by activation.
 set -u
 
 # shellcheck source=tests/lib.sh

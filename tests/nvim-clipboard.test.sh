@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Over SSH, and in every herdr pane (they inherit SSH_CONNECTION), LazyVim turns
-# clipboard sync off, so a yank never reaches the local clipboard. options.lua
-# swaps in a copy-only OSC 52 provider. This checks that a plain yank lands in
-# "+, and that reading "+ returns at once: herdr never answers an OSC 52 read,
-# and which-key reads "+ for its `"` preview, so a real read hangs nvim.
+# Over SSH (and in herdr panes) LazyVim disables clipboard sync; options.lua swaps in
+# a copy-only OSC 52 provider. Checks a yank lands in "+, and that reading "+ returns
+# at once: herdr never answers OSC 52 reads, and which-key's `"` preview would hang.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

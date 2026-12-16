@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
 # Asking avante about a visual selection must work on a cold nvim.
-#
-# LazyVim's ai.avante extra declares its keys with no `mode`, so lazy.nvim
-# builds the load trigger in normal mode only. avante's own {"n","v"} mappings
-# are created inside its setup(), which has not run yet - so on a fresh nvim
-# <leader>aa does not exist in visual mode at all, and avante's ask() reads the
-# live selection (getpos("v")), so there is no cmdline workaround either.
-# home/.config/nvim/lua/plugins/avante.lua re-declares those keys with
-# mode = { "n", "v" }; drop that and selections silently stop reaching avante.
+# LazyVim's ai.avante extra binds its load keys in normal mode only, and avante's
+# visual maps exist only after setup(), so plugins/avante.lua re-declares the keys
+# with mode = { "n", "v" }. Drop that and selections stop reaching avante.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -18,9 +13,7 @@ data_home="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
 [ -d "$data_home/lazy/which-key.nvim" ] \
   || { echo "skip: plugins not cloned yet - open nvim once"; exit 0; }
 
-# As in nvim-conform.test.sh: lazy.nvim only emits VeryLazy once a UI attaches,
-# so under --headless the keymaps would never be installed and every check
-# below would pass or fail for the wrong reason.
+# Fire VeryLazy by hand (see nvim-conform.test.sh), or headless never installs keymaps.
 ready='lua vim.api.nvim_exec_autocmds("User", {pattern="VeryLazy", modeline=false})'
 
 # <leader> is a space, hence the " aa" lookups.

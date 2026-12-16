@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Ubuntu 22.04 LTS support checks: the Linux homeConfigurations outputs
-# evaluate to real derivations, and none of the Linux-only work they carry
-# reaches macOS.
+# Ubuntu 22.04 support: the Linux homeConfigurations evaluate, and no Linux-only
+# work reaches macOS.
 set -u
 
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# macOS isolation, derived from tools.nix and the evaluated config rather than
-# a pinned drvPath (AGENTS.md), so adding a tool changes nothing below.
-#
-# mac and mac-basic cover both usePersonalSetup values; the -blockchain
-# profiles differ only in which personal tools are selected, which is a scope
-# question rather than a platform one.
+# Derived from tools.nix and the evaluated config, not a pinned drvPath (AGENTS.md).
+# mac/mac-basic cover both usePersonalSetup values; -blockchain only changes scope.
 DARWIN_PROFILES="mac mac-basic"
 
 test_darwin_excludes_ubuntu_only_tools() {
@@ -20,8 +15,7 @@ test_darwin_excludes_ubuntu_only_tools() {
     echo "skip: nix not found for Ubuntu-only tool exclusion check"
     return 0
   fi
-  # The list comes from tools.nix itself, so a new platform = "ubuntu" entry
-  # is covered the day it lands and no tool addition ever edits this test.
+  # From tools.nix, so a new platform = "ubuntu" entry is covered automatically.
   local ubuntu_only profile system_pkgs home_pkgs brews casks tool
   ubuntu_only=$(cd "$ROOT" && nix eval --impure --raw --expr "
     builtins.concatStringsSep \" \" (
@@ -64,9 +58,7 @@ test_darwin_has_no_systemd_units() {
     echo "skip: nix not found for Darwin systemd unit check"
     return 0
   fi
-  # macOS has no systemd at all, so the correct count is zero, not "no docker
-  # unit" - a Linux-only service added without an isDarwin gate shows up here
-  # whatever it is called.
+  # macOS has no systemd: any user unit at all means a missing isDarwin gate.
   local profile units
   for profile in $DARWIN_PROFILES; do
     units=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.${profile}.config.home-manager.users.${FLAKE_USER}.systemd.user.services" \
@@ -84,12 +76,8 @@ test_darwin_config_free_of_linux_only_text() {
     echo "skip: nix not found for Darwin Linux-only text check"
     return 0
   fi
-  # The leak this whole file was written for: a line home.nix shares between
-  # platforms that is really Linux-only. Such a line almost always names a
-  # Linux path or a Linux-only command, so scan the macOS-rendered shared
-  # surfaces - zsh init, aliases, activation scripts, session variables - for
-  # those markers. Unlike a pinned derivation hash this says nothing about
-  # macOS-only content, so adding a tool or an alias leaves it alone.
+  # Catches a shared home.nix line that is really Linux-only: scan macOS zsh init,
+  # aliases, activation scripts and session variables for Linux paths/commands.
   local profile text marker
   local markers=("/home/${FLAKE_USER}" "systemctl" "loginctl" "apt-get" "dockerd-rootless" "rootlesskit" "/run/user/")
   for profile in $DARWIN_PROFILES; do
@@ -163,9 +151,8 @@ test_linux_nodejs_present_for_npm_backed_native_tools() {
     echo "skip: nix not found for Linux nodejs check"
     return 0
   fi
-  # The npm-backed CLIs' ~/.local/bin launcher scripts shebang into `node`, so Node must stay on PATH after
-  # install too, not just during it (unlike macOS, where the Homebrew
-  # formula's own `node` dependency covers this) - see home.nix's home.packages.
+  # npm CLIs' ~/.local/bin launchers shebang into `node`, so Node must stay on PATH
+  # after install (Homebrew's node dependency covers macOS).
   local system names
   for system in x86_64-linux aarch64-linux; do
     names=$(cd "$ROOT" && nix eval --impure --json ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.packages" \
@@ -182,8 +169,7 @@ test_linux_npm_config_prefix_exported() {
     echo "skip: nix not found for NPM_CONFIG_PREFIX check"
     return 0
   fi
-  # NPM_CONFIG_PREFIX in every Linux shell, or `npm root -g` is the read-only
-  # /nix/store prefix. Not on macOS, which uses Homebrew.
+  # NPM_CONFIG_PREFIX on Linux, or `npm root -g` is the read-only /nix/store.
   local system value names
   for system in x86_64-linux aarch64-linux; do
     value=$(cd "$ROOT" && nix eval --impure --raw ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.sessionVariables.NPM_CONFIG_PREFIX" 2>/dev/null) \
@@ -204,11 +190,8 @@ test_linux_native_install_tools_wired() {
     echo "skip: nix not found for Linux native-install check"
     return 0
   fi
-  # Every useNative-selected tools.nix entry that is expected to have a
-  # working unattended installer, the real ~/.local/bin binary name each
-  # one's installer actually produces (see tools.nix's nativeInstallBinName
-  # comment: claude-code's and cursor-agent's launcher names differ from
-  # their tools.nix entry name), and the exact dry-run line it must print.
+  # Each useNative tool with an unattended installer: its real ~/.local/bin name
+  # (tools.nix nativeInstallBinName) and the dry-run line it must print.
   local expected_name_binname="claude-code claude
 codex codex
 cursor-agent agent
@@ -313,12 +296,8 @@ test_linux_archive_tools_present_for_native_installers() {
     echo "skip: nix not found for Linux archive-tools check"
     return 0
   fi
-  # codex's own installer hard-requires a `tar` binary to unpack its
-  # download ("tar is required to install Codex."), and a genuinely minimal
-  # Ubuntu base image can lack one entirely - unlike Docker Hub's
-  # ubuntu:22.04, which happens to ship tar and can mask this in testing.
-  # gnutar and gzip must be Nix-managed (home.packages) and wired into
-  # installNativeTools' own curated PATH export, not just assumed present.
+  # codex's installer needs `tar`, which a minimal Ubuntu lacks (Docker's ubuntu:22.04
+  # ships it, masking this). gnutar/gzip must be in home.packages and installNativeTools' PATH.
   local current_system system names data gnutar_path gzip_path coreutils_path patched tmp_home empty_path fixture out exit_code ran_archive_check
   current_system=$(nix eval --impure --raw --impure --expr builtins.currentSystem 2>/dev/null) \
     || fail "builtins.currentSystem failed to evaluate"
@@ -400,16 +379,14 @@ test_linux_native_install_fault_isolation() {
     echo "skip: nix not found for Linux fault-isolation check"
     return 0
   fi
-  # Under set -e one failed install must not skip the rest (AGENTS.md). Local
-  # stand-ins replace the installers: codex fails, its neighbours succeed, and
-  # the script must install them and report codex.
+  # Under set -e one failed install must not skip the rest (AGENTS.md): codex's
+  # stand-in fails, its neighbours must still install, and codex is reported.
   local current_system system data patched tmp_home out exit_code bin
   current_system=$(nix eval --impure --raw --expr builtins.currentSystem 2>/dev/null)
   for system in x86_64-linux aarch64-linux; do
     data=$(cd "$ROOT" && nix eval --impure --raw ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.activation.installNativeTools.data" 2>/dev/null) \
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" installNativeTools activation script failed to evaluate"
-    # Another system's store binaries can't execute here, and exist only if
-    # something happened to fetch them; drop them so the host tools run.
+    # Foreign-system store binaries can't run here; drop them so host tools run.
     [ "$system" = "$current_system" ] || data=$(printf '%s\n' "$data" | sed -E 's#/nix/store/[^:"]*/bin:##g')
 
     patched=$(printf '%s\n' "$data" \
@@ -446,11 +423,8 @@ test_darwin_native_install_only_homebrewless_tools() {
     echo "skip: nix not found for Darwin native-install check"
     return 0
   fi
-  # installNativeTools now runs on both platforms (no longer gated
-  # lib.mkIf (!isDarwin)): no-mistakes, spec-kit and claude-agent-acp have no
-  # Homebrew formula (hasHomebrew = false in tools.nix), so they need the
-  # native installer on macOS too. Every other fast/all tool stays
-  # Homebrew-managed there, so this script must mention those and nothing else.
+  # installNativeTools runs on macOS only for hasHomebrew = false tools (tools.nix);
+  # every other fast/all tool is Homebrew there, so nothing else may appear.
   local data brews casks names other_marker
   data=$(cd "$ROOT" && nix eval --impure --raw ".#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.home.activation.installNativeTools.data" 2>/dev/null) \
     || fail "darwinConfigurations.mac has no installNativeTools activation script - no-mistakes (hasHomebrew = false) needs it on macOS too"
@@ -460,11 +434,8 @@ test_darwin_native_install_only_homebrewless_tools() {
     "darwinConfigurations.mac installNativeTools must install spec-kit (a Homebrew-less fast/all tool) via uv"
   assert_contains "$data" "npm install -g @agentclientprotocol/claude-agent-acp" \
     "darwinConfigurations.mac installNativeTools must install claude-agent-acp (a Homebrew-less fast/all tool) via npm"
-  # Distinctive install commands, not bare tool names: every tool's shared
-  # per-block comment text mentions "codex" by name
-  # regardless of which tool the block is actually for (e.g. the
-  # CODEX_NON_INTERACTIVE/tar explanation), so a bare-name check would
-  # false-positive on no-mistakes' own block.
+  # Match install commands, not tool names: shared block comments mention "codex",
+  # so a bare-name check false-positives on no-mistakes' block.
   for other_marker in \
     "https://claude.ai/install.sh" \
     "https://chatgpt.com/codex/install.sh" \
@@ -492,11 +463,8 @@ test_darwin_native_install_only_homebrewless_tools() {
     "darwinConfigurations.mac must not put spec-kit in homebrew.brews - it has no Homebrew formula and brew bundle would fail"
   assert_not_contains "$casks" "\"spec-kit\"" \
     "darwinConfigurations.mac must not put spec-kit in homebrew.casks either"
-  # The mirror image of no-mistakes: treehouse is also a kunchenguid CLI
-  # installed from its own install.sh on Ubuntu, but it does have a real
-  # homebrew-core formula, so it keeps the default hasHomebrew = true and
-  # must land in homebrew.brews on macOS rather than in installNativeTools
-  # (asserted above via its install.sh URL in other_marker).
+  # Mirror of no-mistakes: treehouse has a homebrew-core formula, so on macOS it must
+  # be in homebrew.brews, not installNativeTools (install.sh URL in other_marker).
   assert_contains "$brews" "\"treehouse\"" \
     "darwinConfigurations.mac must install treehouse from its real homebrew-core formula, not through the native installer"
   assert_contains "$brews" "\"codex-acp\"" \
@@ -561,9 +529,8 @@ test_darwin_ssh_agent_not_duplicated() {
   pass "services.ssh-agent stays disabled on darwinConfigurations.mac (macOS already has launchd + Keychain)"
 }
 
-# Extracts bootstrap.sh's Linux-only login-shell block (ZSH_BIN=... through its
-# closing fi) and runs it against stubbed getent/chsh/sudo, so the guard that
-# keeps a non-starting shell out of /etc/passwd is exercised, not just grepped.
+# Runs bootstrap.sh's Linux login-shell block (ZSH_BIN=... to its fi) against stubbed
+# getent/chsh/sudo, so the non-starting-shell guard is exercised, not grepped.
 run_bootstrap_login_shell_block() {
   local home=$1 current_shell=$2 zsh_runs=$3 log=$4 sudo_ok=${5:-yes} block stub
   block=$(awk '/^  ZSH_BIN=/,/^  fi$/' "$ROOT/bootstrap.sh")
@@ -587,20 +554,15 @@ run_bootstrap_login_shell_block() {
   fi
   chmod +x "$home/.nix-profile/bin/zsh"
 
-  # bootstrap.sh runs under `set -euo pipefail`, so the block has to be
-  # exercised under it too - that is the only way a step that aborts the
-  # whole bootstrap is distinguishable from one that warns and carries on.
+  # Under bootstrap.sh's `set -euo pipefail`, so an abort is told apart from a warning.
   HOME="$home" REAL_USER=dotfiles-test PATH="$stub:$PATH" \
     bash -euo pipefail -c "$block" 2>&1
   printf 'exit:%s\n' "$?"
 }
 
 test_bootstrap_sets_zsh_login_shell_on_linux() {
-  # home.nix enables programs.zsh only, and home-manager's services.ssh-agent
-  # module injects SSH_AUTH_SOCK into just the shells it manages. Ubuntu leaves
-  # the login shell as /bin/bash, so the agent runs but no shell ever learns
-  # its socket and every git pull re-prompts for the key passphrase. bootstrap.sh
-  # has to move the login shell to the Nix zsh, or the whole zsh config is dead.
+  # Ubuntu's login shell is /bin/bash, and ssh-agent's SSH_AUTH_SOCK only reaches
+  # programs.zsh, so without chsh every git pull re-prompts (AGENTS.md).
   local home log out
 
   home=$(dotfiles_test_tmproot dotfiles-login-shell-switch)
@@ -611,8 +573,7 @@ test_bootstrap_sets_zsh_login_shell_on_linux() {
   assert_contains "$(cat "$log" 2>/dev/null)" "/etc/shells" \
     "bootstrap.sh must add the Nix zsh to /etc/shells first - chsh rejects any shell missing from it (got: $out)"
 
-  # The lockout guard: sshd hands you your login shell and nothing else, so a
-  # shell that does not start makes the machine unreachable over SSH.
+  # Lockout guard: sshd only gives you your login shell, so a broken one means no SSH.
   home=$(dotfiles_test_tmproot dotfiles-login-shell-broken)
   log="$home/calls"
   out=$(run_bootstrap_login_shell_block "$home" /bin/bash no "$log")
@@ -628,9 +589,7 @@ test_bootstrap_sets_zsh_login_shell_on_linux() {
   assert_not_contains "$(cat "$log" 2>/dev/null)" "chsh" \
     "bootstrap.sh must not re-chsh a user whose login shell is already the Nix zsh (got: $out)"
 
-  # No sudo (or sudo denied) must not abort bootstrap: every earlier step has
-  # already succeeded by then, and `set -euo pipefail` would otherwise make a
-  # last-step permission failure look like a total bootstrap failure.
+  # No or denied sudo must warn, not abort: every earlier step already succeeded.
   home=$(dotfiles_test_tmproot dotfiles-login-shell-nosudo)
   log="$home/calls"
   out=$(run_bootstrap_login_shell_block "$home" /bin/bash yes "$log" no)
@@ -688,11 +647,8 @@ test_darwin_rootless_docker_absent() {
     echo "skip: nix not found for Darwin rootless Docker absence check"
     return 0
   fi
-  # macOS gets Docker from Colima (tools.nix), and has no systemd at all.
-  # DOCKER_HOST is checked by attribute name, not value: home.sessionVariables
-  # is a lazyAttrsOf, so gating a leaf with `lib.mkIf` leaves the attribute
-  # present-but-null here rather than removing it - hence home.nix's
-  # lib.optionalAttrs.
+  # macOS gets Docker from Colima and has no systemd. DOCKER_HOST is checked by name:
+  # a mkIf leaf on a lazyAttrsOf stays present-but-null (hence lib.optionalAttrs).
   local units session_vars
   units=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.systemd.user.services" \
     --apply 'a: builtins.attrNames a' 2>/dev/null) \
@@ -714,8 +670,7 @@ test_uv_selected_on_both_platforms() {
     echo "skip: nix not found for uv selection check"
     return 0
   fi
-  # uv is Nix on both, but on macOS through configuration.nix's
-  # environment.systemPackages, not home.packages: assert that route.
+  # uv is Nix on both; on macOS via configuration.nix's environment.systemPackages.
   local system names darwin_system_pkgs brews casks
   for system in x86_64-linux aarch64-linux; do
     names=$(cd "$ROOT" && nix eval --impure --json ".#homeConfigurations.\"${FLAKE_USER}@${system}\".config.home.packages" \
@@ -731,9 +686,7 @@ test_uv_selected_on_both_platforms() {
   assert_contains "$darwin_system_pkgs" "\"uv\"" \
     "darwinConfigurations.mac is missing uv from environment.systemPackages - that is the only route a platform = \"all\" Nix tool reaches macOS, since home.nix appends nixTools on its Linux branch only"
 
-  # Nix owns it on macOS, not Homebrew: useHomebrew only claims tools that are
-  # macOS-specific or fast-moving, so a stray uv here would mean someone
-  # changed its platform or updatePolicy rather than just its availability.
+  # Not Homebrew on macOS: a uv here means its platform or updatePolicy changed.
   brews=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.mac.config.homebrew.brews" 2>/dev/null) \
     || fail "darwinConfigurations.mac homebrew.brews failed to evaluate"
   casks=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.mac.config.homebrew.casks" 2>/dev/null) \
@@ -745,11 +698,8 @@ test_uv_selected_on_both_platforms() {
   pass "uv is selected by useNix for both platforms - Linux home.packages and macOS environment.systemPackages - and never via Homebrew"
 }
 
-# Extracts bootstrap.sh's Linux-only uidmap step (its `if command -v newuidmap`
-# through the closing fi) and runs it against a stubbed sudo/newuidmap, so the
-# skip and the no-sudo fallback are exercised, not just grepped. PATH is
-# replaced outright, never prepended, so `command -v newuidmap` can only ever
-# find the stub - the host running these tests very likely has a real one.
+# Runs bootstrap.sh's Linux uidmap step against stubbed sudo/newuidmap. PATH is
+# replaced, not prepended, so `command -v newuidmap` can't find the host's real one.
 run_bootstrap_uidmap_block() {
   local home=$1 newuidmap_present=$2 sudo_ok=$3 log=$4 block stub
   block=$(awk '/^  if command -v newuidmap/,/^  fi$/' "$ROOT/bootstrap.sh")
@@ -768,11 +718,8 @@ run_bootstrap_uidmap_block() {
     chmod +x "$stub/newuidmap"
   fi
 
-  # bootstrap.sh runs under `set -euo pipefail`, so the block has to be
-  # exercised under it too - that is the only way a step that aborts the
-  # whole bootstrap is distinguishable from one that warns and carries on.
-  # /bin/bash by absolute path: PATH is replaced with the stub dir alone, so
-  # a bare `bash` would no longer resolve.
+  # Under `set -euo pipefail` like bootstrap.sh. /bin/bash by absolute path: PATH
+  # holds only the stub dir.
   HOME="$home" PATH="$stub" /bin/bash -euo pipefail -c "$block" 2>&1
   printf 'exit:%s\n' "$?"
 }
@@ -793,9 +740,8 @@ test_python3_linux_only_for_mason() {
       "homeConfigurations.\"${FLAKE_USER}@${system}\" is missing python3 - mason cannot install its PyPI packages without it"
   done
 
-  # Unlike the uv check above, this absence is meaningful: environment.systemPackages
-  # is exactly the route a platform = "all" Nix tool takes to macOS, so a python3
-  # appearing here is the signal that someone widened the platform field.
+  # Unlike uv, this absence matters: a python3 here means its platform was widened
+  # to reach macOS via environment.systemPackages.
   darwin_system_pkgs=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.mac.config.environment.systemPackages" \
     --apply 'pkgs: map (p: p.pname or p.name) pkgs' 2>/dev/null) \
     || fail "darwinConfigurations.mac environment.systemPackages failed to evaluate"
@@ -805,10 +751,8 @@ test_python3_linux_only_for_mason() {
 }
 
 test_bootstrap_installs_uidmap_on_linux() {
-  # home.nix's rootless docker unit needs setuid newuidmap to apply this
-  # user's /etc/subuid range, and a Nix store binary can never be setuid - so
-  # that one package has to come from apt as root, and cannot move into
-  # tools.nix/home.packages. See AGENTS.md and README.md ("Rootless Docker").
+  # Rootless docker needs setuid newuidmap, which no Nix store binary can be, so
+  # uidmap comes from apt (AGENTS.md, README.md "Rootless Docker").
   local home log out
 
   home=$(dotfiles_test_tmproot dotfiles-uidmap-install)
@@ -828,9 +772,7 @@ test_bootstrap_installs_uidmap_on_linux() {
   assert_contains "$out" "exit:0" \
     "bootstrap.sh's uidmap step must exit cleanly when there is nothing to do (got: $out)"
 
-  # Fault-isolated exactly like the login-shell step: every earlier step has
-  # already succeeded by now, so `set -euo pipefail` must not turn a missing
-  # or denied sudo into what reads as a total bootstrap failure.
+  # Fault-isolated like the login-shell step: no or denied sudo must warn, not abort.
   home=$(dotfiles_test_tmproot dotfiles-uidmap-nosudo)
   log="$home/calls"
   out=$(run_bootstrap_uidmap_block "$home" no no "$log")
@@ -844,8 +786,7 @@ test_bootstrap_installs_uidmap_on_linux() {
 }
 
 test_darwin_uidmap_step_absent() {
-  # macOS has no apt-get and gets Docker from Colima; the uidmap step must
-  # stay inside the Linux branch, which bootstrap.sh's else-branch gives free.
+  # macOS has no apt-get (Docker is Colima): the step must stay in the Linux branch.
   local darwin_branch
   darwin_branch=$(awk '/^if \[ "\$PLATFORM" = darwin \]; then$/,/^else$/' "$ROOT/bootstrap.sh")
   [ -n "$darwin_branch" ] || fail "bootstrap.sh no longer has a darwin branch to check"
@@ -855,8 +796,7 @@ test_darwin_uidmap_step_absent() {
 }
 
 test_darwin_login_shell_untouched() {
-  # macOS already logs into zsh; the chsh/sudo step must stay in the Linux
-  # branch, which the else-branch structure of bootstrap.sh gives for free.
+  # macOS already logs into zsh: chsh must stay in the Linux branch.
   local darwin_branch
   darwin_branch=$(awk '/^if \[ "\$PLATFORM" = darwin \]; then$/,/^else$/' "$ROOT/bootstrap.sh")
   [ -n "$darwin_branch" ] || fail "bootstrap.sh no longer has a darwin branch to check"
