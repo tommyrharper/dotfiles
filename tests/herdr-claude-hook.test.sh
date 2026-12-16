@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# settings.json is shared by every machine, but `herdr integration install
-# claude` writes its hook with this machine's absolute home and only skips an
-# exact match, so each machine appended its own entry (dead everywhere else,
-# and leaking the username into this public repo). herdr-claude-hooks.jq,
-# run by home.nix after the install, must fold all of them into one $HOME entry.
+# `herdr integration install claude` writes a hook with this machine's absolute home,
+# so each machine appends its own entry to the shared, public settings.json.
+# herdr-claude-hooks.jq (run by home.nix) must fold them into one $HOME entry.
 set -u
 
 # shellcheck source=tests/lib.sh

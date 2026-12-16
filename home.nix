@@ -3,21 +3,14 @@
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
 
-  # true on macOS (via nix-darwin's home-manager integration), false on the
-  # standalone Ubuntu homeConfigurations outputs (see flake.nix). Derived
-  # from pkgs.stdenv rather than a passed-in flag, so each flake output gets
-  # its own correct platform context automatically.
+  # From pkgs.stdenv so each flake output (nix-darwin vs standalone Ubuntu) gets its own.
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   osLabel = if isDarwin then "macOS" else "Linux";
 
-  # currentPlatform for ./tool-selection.nix: "macos" here always resolves
-  # to the exact same value configuration.nix hardcodes, so this branch is
-  # provably a no-op on Darwin (see the drvPath-diff test in tests/).
+  # "macos" matches configuration.nix's hardcoded value, so this is a no-op on Darwin.
   currentPlatform = if isDarwin then "macos" else "ubuntu";
   sel = import ./tool-selection.nix { inherit lib usePersonalSetup blockchainDev currentPlatform; };
-  # nix-darwin's own environment.systemPackages already installs the macOS
-  # Nix tools (configuration.nix); standalone home-manager on Ubuntu has no
-  # such system-level list, so home.packages is the only place to add them.
+  # Ubuntu's Nix tools; macOS gets them from configuration.nix's environment.systemPackages.
   linuxNixTools = map (t: pkgs.${sel.nixName t}) sel.nixTools;
 in
 
@@ -27,7 +20,6 @@ in
   home.stateVersion = "24.11";
   programs.home-manager.enable = !isDarwin;
   home.packages = with pkgs; [
-    # cli i use constantly
     ripgrep   # fast search
     fd        # fast find
     fzf       # fuzzy finder
@@ -38,11 +30,8 @@ in
     docker-compose
     # nvim-treesitter (main) needs the CLI; brew's tree-sitter is library-only
     tree-sitter
-    # the font everything renders in
     nerd-fonts.hack
-    # LaTeX: full scheme (all packages/engines) on personal machines to match
-    # what MacTeX used to provide; minimal scheme (just pdflatex) on
-    # non-personal machines (e.g. a server).
+    # LaTeX: full scheme (MacTeX parity) on personal machines, minimal elsewhere.
     (if usePersonalSetup then texliveFull else texliveBasic)
   ] ++ lib.optionals (!isDarwin) linuxNixTools
     # npm launchers in ~/.local/bin shebang into `node` (Homebrew covers it on
@@ -63,8 +52,7 @@ in
           }
         else
           (
-            # exported, not prefixed, so the piped-in install.sh gets it too.
-            # ~/.local/bin on PATH stops codex's installer editing a shell rc.
+            # Exported so piped install.sh sees it; ~/.local/bin on PATH stops codex editing a shell rc.
             export PATH="${pkgs.curl}/bin:${pkgs.coreutils}/bin:${pkgs.gawk}/bin:${pkgs.gnugrep}/bin:${pkgs.gnused}/bin:${pkgs.gnutar}/bin:${pkgs.gzip}/bin:${pkgs.nodejs}/bin:$HOME/.local/bin:$PATH"
             # npm's own prefix is the read-only /nix/store. Same value as
             # home.sessionVariables, which activation never sources: keep in sync.
@@ -78,10 +66,8 @@ in
             '' else if t.nativeInstallNpmPackage or null != null then ''
               ${pkgs.nodejs}/bin/npm install -g ${lib.escapeShellArg t.nativeInstallNpmPackage}
             '' else ''
-              # uv resolves its tool bin dir from XDG_BIN_HOME/XDG_DATA_HOME
-              # before falling back to ~/.local/bin; pin it so the launcher
-              # always lands where the skip-check above and home.sessionPath
-              # look, whatever XDG vars the activation env happens to carry.
+              # Pin uv's tool bin dir whatever XDG vars activation carries, so the skip-check
+              # and home.sessionPath find it.
               UV_TOOL_BIN_DIR="$HOME/.local/bin" ${pkgs.uv}/bin/uv tool install ${lib.escapeShellArg t.nativeInstallUvTool}
             ''}
           # under `set -e` one failed install would skip every later tool
@@ -89,25 +75,18 @@ in
         fi
       fi
     '') sel.nativeInstallTools);
-  # So a native-installed binary (herdr on Ubuntu, no-mistakes on both
-  # platforms - placed in ~/.local/bin by its own installer, above) is
-  # actually reachable after a shell restart.
+  # Makes native-installed binaries in ~/.local/bin reachable.
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
   fonts.fontconfig.enable = true;
-  # optionalAttrs, not lib.mkIf, for the Linux-only entries: this option is a
-  # lazyAttrsOf, so a `mkIf false` leaf leaves the attribute present-but-null
-  # in the macOS evaluation instead of removing it.
+  # optionalAttrs, not mkIf: a `mkIf false` leaf here stays present-but-null (AGENTS.md).
   home.sessionVariables = {
     EDITOR = "nvim";
     CLICOLOR = "1";
   } // lib.optionalAttrs (!isDarwin) {
-    # The rootless daemon (see systemd.user.services.docker below) listens on
-    # $XDG_RUNTIME_DIR/docker.sock, not /var/run/docker.sock, and the CLI does
-    # not look there by itself. `$(id -u)` is expanded when hm-session-vars.sh
-    # is sourced, so it stays correct for whichever uid the shell runs as.
+    # Rootless dockerd's socket, which the CLI won't find alone. `$(id -u)` expands
+    # when hm-session-vars.sh is sourced, so it follows the shell's uid.
     DOCKER_HOST = "unix:///run/user/$(id -u)/docker.sock";
-    # installNativeTools' prefix, so `npm install -g` in a shell works too;
-    # npm's own is the read-only /nix/store. macOS uses Homebrew.
+    # installNativeTools' prefix, so shell `npm install -g` works (npm's own is /nix/store).
     NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.local";
   };
 
@@ -118,16 +97,14 @@ in
     initContent = ''
       bindkey '^f' autosuggest-accept
 
-      # Option/Alt + Left/Right move by word. EDITOR=nvim makes zsh's keymap
-      # viins, where Esc-b/Esc-f are unbound. Bound here, not in herdr, so every
-      # pane gets it; both encodings terminals send.
+      # Option/Alt + Left/Right by word: EDITOR=nvim makes the keymap viins, where Esc-b/Esc-f
+      # are unbound. Bound here so every herdr pane gets both terminal encodings.
       bindkey '^[b' backward-word          # Esc-b, what wezterm.lua sends
       bindkey '^[f' forward-word           # Esc-f
       bindkey '^[[1;3D' backward-word      # CSI 1;3D, the modified-arrow form
       bindkey '^[[1;3C' forward-word       # CSI 1;3C
 
-      # WezTerm leader (Ctrl-Space) + g sends Ctrl-G into the terminal.
-      # Replace the current input line with an AI-generated one, no execution.
+      # Leader+g (Ctrl-G): replace the input line with an AI-generated one, no execution.
       ai-fill-buffer() {
         [[ -z $BUFFER ]] && return
         local sys="Output ONLY the raw zsh command for ${osLabel} that accomplishes the task below. No explanation, no markdown, no code fences, no commentary - just the command, ready to run as-is."
@@ -137,8 +114,7 @@ in
       zle -N ai-fill-buffer
       bindkey '^G' ai-fill-buffer
 
-      # WezTerm Ctrl+Shift+K sends CSI-u ctrl+shift+k (wezterm.lua). Clear the
-      # input line without copying it to the kill ring, unlike Ctrl-U.
+      # Ctrl+Shift+K (CSI-u, wezterm.lua): clear the line without touching the kill ring.
       clear-buffer() { BUFFER=""; }
       zle -N clear-buffer
       bindkey '^[[107;6u' clear-buffer
@@ -199,8 +175,7 @@ in
       # One-shot, no tools
       askclaude = ''claude -p --tools=""'';
       askcursor = "cursor-agent -p --mode ask --trust";
-      # askcodex is a function in initContent, not an alias: an alias cannot
-      # redirect codex's stderr and still take the prompt as an argument.
+      # askcodex is a function in initContent: an alias can't redirect stderr and take args.
 
       # One-shot, full agent/tool access
       doclaude = "claude -p";
@@ -211,8 +186,7 @@ in
       chatcodex = "codex --sandbox read-only --ask-for-approval never";
       chatcursor = "cursor-agent --mode ask";
     } // lib.optionalAttrs isDarwin {
-      # macOS-only: clipboard (pbcopy) and sleep control (pmset) have no
-      # direct Linux equivalent wired up here.
+      # macOS-only: pbcopy and pmset have no Linux equivalent wired up.
       cpath = "echo -n `pwd`|pbcopy";
       disablesleep = "sudo pmset -a disablesleep 1";
       enablesleep = "sudo pmset -a disablesleep 0";
@@ -277,8 +251,7 @@ in
       ""
     else
       ''
-        # Absolute path: loginctl ships with the host's systemd, not Nix, and
-        # activation runs with a curated PATH that does not include /usr/bin.
+        # Absolute: loginctl is the host's systemd, not on activation's curated PATH.
         if [ -x /usr/bin/loginctl ]; then
           ''${DRY_RUN_CMD:-} /usr/bin/loginctl enable-linger "$(id -un)" ||
             echo "WARNING: loginctl enable-linger failed - ssh-agent will not survive across SSH sessions" >&2
@@ -288,16 +261,10 @@ in
       ''
   );
 
-  # herdr has no declarative integration config (`herdr integration install`
-  # is the only path), so every rebuild runs it. It is idempotent and exits 0
-  # whether or not the target agent's CLI exists, so nothing is pre-checked.
-  # herdr is in Homebrew on macOS and ~/.local/bin on Ubuntu, neither on
-  # activation's curated PATH, so both are added. After installNativeTools,
-  # which installs it on Ubuntu, in the same order on both platforms.
-  # The claude target appends a hook to ~/.claude/settings.json (tracked, via
-  # symlink) with this machine's absolute home, skipped only on an exact
-  # match, so every machine would add its own; herdr-claude-hooks.jq rewrites
-  # it to $HOME and dedupes.
+  # herdr has no declarative integration config, so each rebuild runs the idempotent
+  # `herdr integration install` (PATH-added; after installNativeTools). The claude hook
+  # lands in tracked settings.json with this machine's home; herdr-claude-hooks.jq
+  # rewrites it to $HOME and dedupes.
   home.activation.installHerdrAgentIntegrations = lib.hm.dag.entryAfter [ "writeBoundary" "installNativeTools" ] ''
     export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
     if command -v herdr >/dev/null 2>&1; then
@@ -320,23 +287,15 @@ in
     fi
   '';
 
-  # Linux-only: Docker as a rootless systemd --user daemon. `pkgs.docker`
-  # (home.packages above) ships dockerd-rootless plus the rootlesskit,
-  # slirp4netns, and fuse-overlayfs it needs, so the only piece Nix cannot
-  # supply is setuid /usr/bin/newuidmap - rootlesskit execs it by name to
-  # apply this user's /etc/subuid range, and a Nix store binary can never be
-  # setuid. That one package (Ubuntu's `uidmap`) is installed by
-  # bootstrap.sh's root step; without it this unit starts and immediately
-  # dies with "newuidmap: executable file not found in $PATH". Lingering is
-  # enabled above, which is also what keeps this daemon alive between SSH
-  # sessions. macOS gets Docker from Colima (tools.nix), not from here.
+  # Linux-only rootless Docker. Nix can't supply setuid newuidmap, so bootstrap.sh
+  # apt-installs `uidmap` (AGENTS.md); without it the unit dies at start. Linger
+  # keeps it alive between SSH sessions. macOS uses Colima.
   systemd.user.services.docker = lib.mkIf (!isDarwin) {
     Unit.Description = "Rootless Docker daemon";
     Service = {
       ExecStart = "${pkgs.docker}/bin/dockerd-rootless";
       Restart = "on-failure";
-      # Rootless dockerd needs its own delegated cgroup subtree to apply any
-      # per-container resource limit at all.
+      # Delegated cgroup subtree, needed for any per-container resource limit.
       Delegate = "yes";
       LimitNOFILE = 1048576;
     };
@@ -364,9 +323,7 @@ in
       touch $VERBOSE_ARG "$ssh_config"
     fi
 
-    # Reverse order: each prepend pushes the new line above existing
-    # content, so prepending private then public leaves public on top -
-    # the order the two Includes are meant to appear in.
+    # Reverse order: each prepend goes on top, so private then public leaves public first.
     for include_line in \
       "Include ~/.ssh/dotfiles.config.private" \
       "Include ~/.ssh/dotfiles.config.public"
@@ -385,9 +342,7 @@ in
     done
   '';
 
-  # Daily borg backups to a Hetzner Storage Box. Host `storagebox` and the
-  # passphrase file are per-machine and live outside the repo; README.md
-  # "Backups" has the one-time setup.
+  # Daily borg backups to a Hetzner Storage Box; per-machine setup in README.md "Backups".
   programs.borgmatic = {
     enable = true;
     backups.home.settings = {
@@ -428,8 +383,7 @@ in
       exclude_caches = true;
       exclude_if_present = [ ".nobackup" ];
       one_file_system = true;
-      # Rootless containers leave dirs only their subuids can read (e.g. LifeOS module state);
-      # skip those instead of failing the whole run.
+      # Skip dirs only rootless containers' subuids can read, instead of failing the run.
       borg_exit_codes = [{ code = 105; treat_as = "warning"; }];
       compression = "auto,zstd";
       # Commit progress every 5 min so an interrupted run (sleep, network) keeps its upload.
@@ -467,9 +421,8 @@ in
   launchd.agents.borgmatic = lib.mkIf isDarwin {
     enable = true;
     config = {
-      # launchd only replays a missed StartCalendarInterval after sleep, never
-      # after shutdown, so tick hourly and at login and back up once ~a day.
-      # caffeinate: idle sleep mid-run drops the SSH link and discards the upload.
+      # launchd replays a missed StartCalendarInterval after sleep, not shutdown: tick hourly
+      # and at login, back up ~daily. caffeinate: idle sleep drops SSH and the upload.
       ProgramArguments = [
         "${pkgs.writeShellScript "borgmatic-daily" ''
           stamp="$HOME/Library/Logs/borgmatic/last-success"

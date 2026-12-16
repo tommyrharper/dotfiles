@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# `fuck` must correct the previous command, and must not cost anything in the
-# shells that never call it.
-#
-# The trap: thefuck's `fuck` executable only prints setup advice; the real one
-# is the function `thefuck --alias` emits, here on first call (~170ms of python
-# otherwise). The stub must unfunction itself first, or a missing thefuck
-# recurses forever. A stub stands in for thefuck.
+# `fuck` must correct the previous command and cost nothing in shells that never
+# call it. thefuck's `fuck` binary only prints advice; the real one is the function
+# `thefuck --alias` emits, loaded on first call (~170ms otherwise).
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -32,9 +28,7 @@ nix eval --impure --raw \
   "$ROOT#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.programs.zsh.initContent" \
   >"$ZDOTDIR/.zshrc"
 
-# Stands in for `thefuck --alias`, which prints a zsh function definition. The
-# marker records that it ran, so the startup-cost check below can tell "never
-# called" from "called and quiet".
+# Stands in for `thefuck --alias`; the marker tells "never called" from "called and quiet".
 MARKER="$TMP_ROOT/thefuck-ran"
 cat >"$STUB_BIN/thefuck" <<EOF
 #!/bin/sh

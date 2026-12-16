@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Covers agent-capabilities.sh (check/sync) against a fixture $HOME with stub
-# `skills`/`claude` binaries - never touches the real ~/.agents/skills,
-# ~/.claude/skills, or plugin state.
+# agent-capabilities.sh check/sync against a fixture $HOME and stub `skills`/`claude`;
+# never touches real skills or plugin state.
 set -u
 
 # shellcheck source=tests/lib.sh

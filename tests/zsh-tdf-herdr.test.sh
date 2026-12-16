@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# tdf must show pages inside a herdr pane, and must keep working outside one.
-#
-# The trap: tdf trusts TERM_PROGRAM over the terminal's kitty reply
-# (ratatui-image rev 9564ae6), so in herdr, which inherits WezTerm's, it sends
-# iTerm2 images herdr drops: every page blank. herdr answers the kitty query
-# (`_Gi=31;OK`), so hiding TERM_PROGRAM is enough. Outside herdr iTerm2 works.
-# A stub stands in for tdf.
+# tdf must show pages inside a herdr pane and keep working outside one. tdf trusts
+# TERM_PROGRAM over the kitty reply, so in herdr (inheriting WezTerm's) it sends
+# iTerm2 images herdr drops; herdr answers kitty, so hiding TERM_PROGRAM suffices.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -32,9 +28,7 @@ nix eval --impure --raw \
   "$ROOT#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.programs.zsh.initContent" \
   >"$ZDOTDIR/.zshrc"
 
-# Stands in for tdf: reports the TERM_PROGRAM it inherited, which is the whole
-# input to tdf's protocol choice, plus its arguments so the wrapper is shown to
-# pass them through.
+# tdf stub: prints the TERM_PROGRAM it inherited (its protocol choice) and its args.
 cat >"$STUB_BIN/tdf" <<'EOF'
 #!/bin/sh
 echo "TERM_PROGRAM=[${TERM_PROGRAM-unset}] args=[$*]"

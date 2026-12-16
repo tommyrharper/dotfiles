@@ -1,14 +1,8 @@
 #!/usr/bin/env bash
-# Language support is LazyVim extras, listed in home/.config/nvim/lazyvim.json
-# and toggled with :LazyExtras. Two things are worth pinning down:
-#
-#   1. The set of languages does not silently shrink. `:LazyExtras` rewrites
-#      that file wholesale, so a stray toggle is a one-character diff that is
-#      easy to miss in review.
-#   2. tools.nix keeps cargo, statix and rust-analyzer for the extras
-#      (AGENTS.md, Neovim).
-#
-# Static checks on purpose: no nvim, no network, no plugin install needed.
+# Language support is LazyVim extras in home/.config/nvim/lazyvim.json. Pins:
+# 1. The language set never silently shrinks (:LazyExtras rewrites the file).
+# 2. tools.nix keeps cargo, statix and rust-analyzer for the extras (AGENTS.md).
+# Static on purpose: no nvim, network or plugin install.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

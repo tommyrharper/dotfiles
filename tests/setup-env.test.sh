@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# setup-env.sh is the gate bootstrap.sh and rebuild.sh both run before they
-# touch the machine. Two things have to hold: it refuses every unchosen or
-# bogus .env, and the suffix it hands back for a valid one is a flake output
-# that actually exists - a suffix nobody built would only fail much later,
-# halfway through a switch.
+# setup-env.sh gates bootstrap.sh and rebuild.sh: it must refuse every unchosen or
+# bogus .env, and return a suffix naming a real flake output (else the switch fails
+# halfway).
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -73,8 +71,7 @@ pass "setup-env.sh maps DOTFILES_SETUP and BLOCKCHAIN_DEV onto the flake output 
 
 # --- the username ----------------------------------------------------------------
 
-# flake.nix has no username in it any more: it reads DOTFILES_USER out of the
-# environment, and this is what puts it there.
+# flake.nix reads DOTFILES_USER from the environment; this puts it there.
 assert_user() {
   local label=$1 content=$2 expected=$3 tmp
   tmp=$(dotfiles_test_tmproot "dotfiles-setup-env")
@@ -98,10 +95,8 @@ pass "setup-env.sh resolves DOTFILES_USER from .env, falling back to the login u
 
 # --- the gate is wired into both entry points ------------------------------------
 
-# The helper being correct is only half of it: bootstrap.sh and rebuild.sh have
-# to consult it before they install, symlink, or switch anything. Run them for
-# real against a copy with no .env, with every mutating command stubbed out so
-# that a regression here fails the assertion instead of the machine.
+# Both entry points must consult the gate before changing anything: run them
+# against a copy with no .env and every mutating command stubbed.
 stubbed_run() {
   local script=$1 tmp stub name
   tmp=$(dotfiles_test_tmproot "dotfiles-setup-env-gate")
@@ -135,9 +130,8 @@ if ! command -v nix >/dev/null 2>&1; then
   exit 0
 fi
 
-# The acceptance cases above ran dotfiles_require_setup_env against fixture
-# .env files, which overwrote the exported DOTFILES_USER. Put the test-wide one
-# back, since it is what the evaluations below name their outputs after.
+# The acceptance cases overwrote DOTFILES_USER; restore the test-wide one the
+# evaluations below name outputs after.
 export DOTFILES_USER="$FLAKE_USER"
 HOST_LABEL="$(sed -nE 's/^[[:space:]]*hostLabel = "([^"]+)";.*/\1/p' "$ROOT/flake.nix" | head -n1)"
 
