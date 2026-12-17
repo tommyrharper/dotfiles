@@ -136,6 +136,10 @@ in
         fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
       fi
 
+      # Seeing an agent (these vars), gh appends a ~800-byte `gh event listen` hint to
+      # pr create/view and `gh api .../pulls/N`, which agents here never use but re-read every turn.
+      gh() { AI_AGENT= CLAUDECODE= command gh "$@"; }
+
       # In herdr, tdf sees the inherited TERM_PROGRAM=WezTerm and sends iTerm2
       # images, which herdr drops (blank pages). Hidden, tdf asks and gets kitty.
       if (( $+commands[tdf] )); then
