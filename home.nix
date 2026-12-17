@@ -210,6 +210,9 @@ in
       name = "tommyrharper";
       email = "thomasrobertharper@gmail.com";
     };
+    # HTTPS remotes go through the keychain helper inside the Nix store git, whose path
+    # changes on every git update, so macOS keeps re-asking for the keychain password.
+    settings.url."git@github.com:".insteadOf = "https://github.com/";
   };
 
   programs.starship = {
