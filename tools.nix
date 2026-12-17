@@ -1,9 +1,5 @@
-# Single source of truth for CLI/GUI tool metadata, shared by macOS
-# (Homebrew + Nix) and Ubuntu (Nix + native installers).
-#
-# Field reference and selection-logic docs: README.md ("Package metadata").
-# Selection logic that reads this table lives in ./tool-selection.nix,
-# consumed by configuration.nix (macOS) and home.nix (Ubuntu).
+# Every managed CLI tool and GUI app, for macOS and Ubuntu. Fields: README.md
+# ("Package metadata"); read by ./tool-selection.nix.
 [
   # Fast-moving CLI agents wanted on every machine: Homebrew, not pinned nixpkgs.
   # nativeInstallUrl installers run without a tty and edit no shell rc while
@@ -38,30 +34,17 @@
   { name = "tree"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "wget"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "cmake"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
-  # Python project runner. platform = "all" + updatePolicy = "stable" means
-  # useNix picks it on both targets: home.packages on Ubuntu,
-  # environment.systemPackages on macOS (never Homebrew - useHomebrew only
-  # claims macOS-specific or fast-moving tools).
   { name = "uv"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "go"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
-  # The formatter nvim's conform.nvim shells out to; LazyVim names it but never
-  # installs it, and nothing else formats markdown. Nix's `prettier` bundles its
-  # own node, so it does not depend on the npm-backed toolchain above.
+  # nvim's markdown formatter: LazyVim names it but never installs it
   { name = "prettier"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
-  # Rust. `cargo` is load-bearing beyond building Rust: nvim's `nil` and
-  # `statix` (the Nix language server and linter) are mason packages that build
-  # from source with cargo, so dropping this breaks Nix support in nvim.
-  # Nothing installs `rust-analyzer` for us either - LazyVim's lang.rust extra
-  # only mason-installs the debugger.
+  # also for nvim: mason builds `nil` with cargo (AGENTS.md, Neovim)
   { name = "rustc"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "cargo"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "clippy"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "rustfmt"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   { name = "rust-analyzer"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
-  # nvim's Nix linter. LazyVim's lang.nix wires statix into nvim-lint but never
-  # adds it to mason's ensure_installed - unlike its docker and markdown extras,
-  # which do install theirs - so nothing fetches it and nvim-lint reports
-  # "error running statix" on every .nix buffer. nixpkgs has it prebuilt.
+  # nvim's Nix linter, which LazyVim never installs (AGENTS.md, Neovim)
   { name = "statix"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
 
   # Blockchain dev tools, installed only when .env has BLOCKCHAIN_DEV=true.
@@ -85,11 +68,8 @@
   { name = "gcc"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
   { name = "gnumake"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
   { name = "pkg-config"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
-  # Same convention, same reason: mason installs its PyPI-backed packages into
-  # a venv, and Ubuntu's system python3 ships without ensurepip, so
-  # `python3 -m venv` fails outright there. macOS gets a working python3 from
-  # the Xcode Command Line Tools, so adding one here would only shadow it -
-  # environment.systemPackages precedes /usr/bin in the macOS PATH.
+  # mason's venvs: Ubuntu's python3 lacks ensurepip. On macOS it would shadow
+  # the Command Line Tools' working one.
   { name = "python3"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
 
   { name = "chromium"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
@@ -115,8 +95,6 @@
   { name = "todoist-app"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "anki"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "zoom"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
-  # PDF reader/annotator (skim-app.sourceforge.io). The `skim` cask is the
-  # GUI app; the unrelated `sk` fuzzy finder also calls itself skim, but that
-  # one is a Homebrew formula named `sk`, so there is no collision here.
+  # the PDF reader, not the `sk` fuzzy finder that also calls itself skim
   { name = "skim"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
 ]
