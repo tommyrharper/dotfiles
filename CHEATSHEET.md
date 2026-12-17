@@ -76,7 +76,7 @@ Autosuggestions (history ghost text) and syntax highlighting (valid commands tur
 | `gh` | GitHub CLI (PRs, issues, releases) |
 | `treehouse` | Git worktree / Jujutsu workspace pool manager |
 
-No `programs.git.aliases` are defined; `home.nix` sets only user name and email.
+No `programs.git.aliases` are defined; `home.nix` sets only user name and email, and sends `https://github.com/` remotes over SSH.
 
 ## Navigation and search
 
