@@ -288,15 +288,6 @@
     }
   },
   {
-    "name": "no-mistakes",
-    "scope": "basic",
-    "updatePolicy": "fast",
-    "via": {
-      "macos": "its own installer",
-      "ubuntu": "its own installer"
-    }
-  },
-  {
     "name": "notion",
     "scope": "personal",
     "updatePolicy": "stable",

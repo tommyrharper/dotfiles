@@ -199,7 +199,6 @@ herdr herdr
 skills skills
 gnhf gnhf
 opencode opencode
-no-mistakes no-mistakes
 treehouse treehouse
 claude-agent-acp claude-agent-acp
 codex-acp codex-acp
@@ -212,7 +211,6 @@ spec-kit specify"
     "Would install skills via npm install -g skills"
     "Would install gnhf via npm install -g gnhf"
     "Would install opencode via npm install -g opencode-ai"
-    "Would install no-mistakes via https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh"
     "Would install treehouse via https://kunchenguid.github.io/treehouse/install.sh"
     "Would install claude-agent-acp via npm install -g @agentclientprotocol/claude-agent-acp"
     "Would install codex-acp via npm install -g @agentclientprotocol/codex-acp"
@@ -254,7 +252,7 @@ spec-kit specify"
       || fail "homeConfigurations.\"${FLAKE_USER}@${system}\" does not put ~/.local/bin (where every native installer here places its binary) on PATH"
 
     mkdir -p "$tmp_home/.local/bin"
-    for bin_name in claude codex agent herdr skills gnhf opencode no-mistakes treehouse claude-agent-acp codex-acp specify; do
+    for bin_name in claude codex agent herdr skills gnhf opencode treehouse claude-agent-acp codex-acp specify; do
       touch "$tmp_home/.local/bin/$bin_name"
       chmod +x "$tmp_home/.local/bin/$bin_name"
     done
@@ -281,12 +279,12 @@ test_herdr_integrations_run_after_native_install_on_linux() {
   after=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.home.activation.installHerdrAgentIntegrations.after" 2>/dev/null) \
     || fail "darwinConfigurations.mac installHerdrAgentIntegrations activation dependencies failed to evaluate"
   assert_contains "$after" "\"installNativeTools\"" \
-    "darwinConfigurations.mac must also order installHerdrAgentIntegrations after installNativeTools now that entry exists on both platforms (no-mistakes' native install on macOS) - keep the ordering identical on both platforms rather than branching it per OS"
+    "darwinConfigurations.mac must also order installHerdrAgentIntegrations after installNativeTools now that entry exists on both platforms (spec-kit's native install on macOS) - keep the ordering identical on both platforms rather than branching it per OS"
   pass "herdr agent integrations run after native installs on both platforms, with a consistent activation ordering"
 }
 
 # Stubs every native install the activation checks below leave real: it would hit the
-# network, and no-mistakes' installer starts a daemon that outlives the temp HOME.
+# network.
 stub_other_installers() {
   sed -E 's#.*/nix/store/[^ ]*/bin/(curl|npm|uv) .*#:#'
 }
@@ -427,15 +425,13 @@ test_darwin_native_install_only_homebrewless_tools() {
   # every other fast/all tool is Homebrew there, so nothing else may appear.
   local data brews casks names other_marker
   data=$(cd "$ROOT" && nix eval --impure --raw ".#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.home.activation.installNativeTools.data" 2>/dev/null) \
-    || fail "darwinConfigurations.mac has no installNativeTools activation script - no-mistakes (hasHomebrew = false) needs it on macOS too"
-  assert_contains "$data" "https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh" \
-    "darwinConfigurations.mac installNativeTools must install no-mistakes (a Homebrew-less fast/all tool)"
+    || fail "darwinConfigurations.mac has no installNativeTools activation script - spec-kit (hasHomebrew = false) needs it on macOS too"
   assert_contains "$data" "uv tool install specify-cli" \
     "darwinConfigurations.mac installNativeTools must install spec-kit (a Homebrew-less fast/all tool) via uv"
   assert_contains "$data" "npm install -g @agentclientprotocol/claude-agent-acp" \
     "darwinConfigurations.mac installNativeTools must install claude-agent-acp (a Homebrew-less fast/all tool) via npm"
   # Match install commands, not tool names: shared block comments mention "codex",
-  # so a bare-name check false-positives on no-mistakes' block.
+  # so a bare-name check false-positives on another tool's block.
   for other_marker in \
     "https://claude.ai/install.sh" \
     "https://chatgpt.com/codex/install.sh" \
@@ -455,15 +451,11 @@ test_darwin_native_install_only_homebrewless_tools() {
     || fail "darwinConfigurations.mac homebrew.brews failed to evaluate"
   casks=$(cd "$ROOT" && nix eval --impure --json '.#darwinConfigurations.mac.config.homebrew.casks' 2>/dev/null) \
     || fail "darwinConfigurations.mac homebrew.casks failed to evaluate"
-  assert_not_contains "$brews" "\"no-mistakes\"" \
-    "darwinConfigurations.mac must not put no-mistakes in homebrew.brews - it has no Homebrew formula and brew bundle would fail"
-  assert_not_contains "$casks" "\"no-mistakes\"" \
-    "darwinConfigurations.mac must not put no-mistakes in homebrew.casks either"
   assert_not_contains "$brews" "\"spec-kit\"" \
     "darwinConfigurations.mac must not put spec-kit in homebrew.brews - it has no Homebrew formula and brew bundle would fail"
   assert_not_contains "$casks" "\"spec-kit\"" \
     "darwinConfigurations.mac must not put spec-kit in homebrew.casks either"
-  # Mirror of no-mistakes: treehouse has a homebrew-core formula, so on macOS it must
+  # Mirror of spec-kit: treehouse has a homebrew-core formula, so on macOS it must
   # be in homebrew.brews, not installNativeTools (install.sh URL in other_marker).
   assert_contains "$brews" "\"treehouse\"" \
     "darwinConfigurations.mac must install treehouse from its real homebrew-core formula, not through the native installer"
@@ -475,9 +467,9 @@ test_darwin_native_install_only_homebrewless_tools() {
   names=$(cd "$ROOT" && nix eval --impure --raw ".#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.home.sessionPath" --apply "p: if builtins.elem \"/Users/${FLAKE_USER}/.local/bin\" p then \"true\" else \"false\"" 2>/dev/null) \
     || fail "darwinConfigurations.mac home.sessionPath failed to evaluate"
   [ "$names" = "true" ] \
-    || fail "darwinConfigurations.mac must put ~/.local/bin on PATH so a natively-installed no-mistakes is reachable"
+    || fail "darwinConfigurations.mac must put ~/.local/bin on PATH so a natively-installed spec-kit is reachable"
 
-  pass "darwinConfigurations.mac's installNativeTools handles only the Homebrew-less tools (no-mistakes, spec-kit, claude-agent-acp); the other fast/all tools stay Homebrew-managed, and none lands in homebrew.brews/casks"
+  pass "darwinConfigurations.mac's installNativeTools handles only the Homebrew-less tools (spec-kit, claude-agent-acp); the other fast/all tools stay Homebrew-managed, and none lands in homebrew.brews/casks"
 }
 
 test_linux_ssh_agent_persists() {

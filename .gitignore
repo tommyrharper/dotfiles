@@ -25,9 +25,6 @@ result-*
 # the .example and keep local
 /split-dns.private
 
-# no-mistakes local validation state - never commit in this public repo
-.no-mistakes/
-
 # worktress
 .worktrees/*
 
