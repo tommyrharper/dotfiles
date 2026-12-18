@@ -125,7 +125,6 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | `herdr` | Terminal multiplexer / agent herder |
 | `skills` | Skills CLI |
 | `gnhf` | gnhf CLI |
-| `no-mistakes` | Validation pipeline CLI |
 | `treehouse` | Worktree pool manager |
 | `specify` | GitHub Spec Kit CLI (`specify init` scaffolds spec-driven projects) |
 | `ssh-mfa` | SSH to a password + TOTP host without prompting (README.md "SSH with MFA") |
