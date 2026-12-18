@@ -43,12 +43,6 @@ targets = ["claude", "codex", "opencode"]
 # new machine - check reports them, sync always reports
 # manual-action-required rather than fabricating a source.
 [[capability]]
-name = "no-mistakes"
-kind = "skill"
-source = "local"
-targets = ["codex", "claude", "opencode"]
-
-[[capability]]
 name = "graphify"
 kind = "skill"
 source = "local"
