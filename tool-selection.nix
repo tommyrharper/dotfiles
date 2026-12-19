@@ -32,10 +32,9 @@ let
     && (t.platform == "macos" || t.updatePolicy == "fast")
     && hasHomebrew t;
 
-  # Decision 3c: fast-moving tools use a native installer instead of Homebrew
-  # wherever Homebrew doesn't own them - always true on Ubuntu (no Homebrew on
-  # that path at all), and also true on macOS for the rare tool with no
-  # Homebrew formula (hasHomebrew = false), which useHomebrew above excludes.
+  # Decision 3c: fast-moving tools use a native installer wherever Homebrew
+  # doesn't own them: always on Ubuntu, and on macOS for a tool with no formula
+  # (hasHomebrew = false), which useHomebrew above excludes.
   useNative = t:
     isForCurrentPlatform t
     && t.updatePolicy == "fast"
