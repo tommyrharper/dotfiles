@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
-# Check/sync agent-capabilities.toml (skills, plugins) against the real state
-# on this machine. See README.md, "Agent capabilities".
-#
-# Never touches runtime/cache/plugin internals - only:
-#   - ~/.agents/skills, ~/.claude/skills (via the `skills` CLI)
-#   - Claude Code plugins (via `claude plugin`)
-#   - Codex plugins (via `codex plugin`)
-#
-# Testability: every real-world path/command below is derived from $HOME and
-# $PATH, so tests run this against a fixture $HOME with stub `skills`/
-# `claude`/`codex` binaries on $PATH instead of the real machine state.
+# Check/sync agent-capabilities.toml against this machine (README.md, "Agent
+# capabilities"), only through the `skills` CLI, `claude plugin` and `codex
+# plugin`, never cache or plugin internals. Paths come only from $HOME and
+# $PATH, so tests use a fixture $HOME and stub binaries.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Reads this machine's per-machine settings out of the gitignored root .env:
-# the setup profile, which becomes the flake output suffix bootstrap.sh and
-# rebuild.sh append, and the username, which they export for flake.nix's
-# `builtins.getEnv "DOTFILES_USER"`. Source it, don't run it:
+# Reads the gitignored root .env: the setup profile (the flake output suffix
+# bootstrap.sh and rebuild.sh append) and the username (exported for
+# flake.nix's `builtins.getEnv "DOTFILES_USER"`). Source it, don't run it:
 #
 #   . "$DIR/setup-env.sh"
 #   dotfiles_require_setup_env "$DIR"   # sets DOTFILES_SETUP, BLOCKCHAIN_DEV,
