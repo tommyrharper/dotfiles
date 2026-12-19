@@ -53,12 +53,9 @@ ln -sfn "$DIR" ~/.dotfiles
 
 if [ "$PLATFORM" = darwin ]; then
   echo "==> Step 3: trust this repo for root"
-  # darwin-rebuild always runs via sudo, so root evaluates this flake's
-  # git+file:// input. libgit2 refuses to open a repo owned by a different
-  # user unless it's allow-listed - add it once, idempotently.
-  # -f /etc/gitconfig, not --system: --system resolves per-git-binary and can
-  # land in a nix store path a wrapped git considers "system", not the fixed
-  # path Nix's own libgit2 fetcher reads.
+  # darwin-rebuild runs as root, and libgit2 opens a repo another user owns
+  # only if allow-listed. -f /etc/gitconfig, not --system: a wrapped git's
+  # --system file can be in the nix store, not where Nix's libgit2 reads.
   sudo git config -f /etc/gitconfig --get-all safe.directory 2>/dev/null | grep -qx "$DIR" \
     || sudo git config -f /etc/gitconfig --add safe.directory "$DIR"
 
