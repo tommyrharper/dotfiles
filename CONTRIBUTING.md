@@ -4,7 +4,7 @@ Thanks for taking an interest in these dotfiles.
 This repo is public so you can read it, learn from it, and fork it freely, but it is Kun's personal setup and does not accept pull requests or feature requests.
 If you want to adapt something, please fork the repo and make it yours.
 If you found a bug, please open a bug report issue instead of sending a patch.
-Pull requests are auto-closed here so the repo can stay personal and predictable.
+Only collaborators can open pull requests here, so the repo can stay personal and predictable.
 
 ## Bugs
 
@@ -24,5 +24,5 @@ If an idea would make these dotfiles better for you, please fork the repo and sh
 ## Pull Requests
 
 Please do not open pull requests against this repo.
-They are auto-closed, including bug-fix PRs.
+GitHub only lets collaborators open them, so bug-fix PRs are not possible either.
 For bugs, open an issue with the bug report template so the problem can be understood in the context of this personal setup.
