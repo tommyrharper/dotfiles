@@ -1,6 +1,6 @@
 # Cheat sheet
 
-Every command, alias, and keybinding this dotfiles repo gives you, in one glance-reference. Everything below is defined in a real file in this repo (`home.nix`, `tools.nix`, `home/.config/**`, or the root scripts); nothing here is generic advice.
+Every command, alias and keybinding this repo defines (`home.nix`, `tools.nix`, `home/.config/**` and the root scripts).
 
 ## Rebuild and maintenance
 
@@ -21,7 +21,7 @@ Every command, alias, and keybinding this dotfiles repo gives you, in one glance
 | `borgmatic extract --archive latest --path <path>` | Restore a path from the latest backup | Both |
 | `journalctl --user -u borgmatic` | Backup logs; macOS logs to `~/Library/Logs/borgmatic/` | Linux |
 
-Manual `nix`/`darwin-rebuild`/`home-manager` invocations need `--impure` and `DOTFILES_USER` in the environment: the username comes from `.env`, not from a tracked file. `./rebuild.sh` and `./bootstrap.sh` do this for you.
+Manual `nix`/`darwin-rebuild`/`home-manager` runs need `--impure` and `DOTFILES_USER` set; `./rebuild.sh` and `./bootstrap.sh` do both.
 
 ## Shell aliases
 
@@ -173,7 +173,7 @@ WezTerm, OpenSuperWhisper, Slack, Discord, Notion, Figma, Altair GraphQL Client,
 
 ## Neovim
 
-Runs [LazyVim](https://www.lazyvim.org/) close to stock, so its docs apply as written. **Leader is `Space`**; which-key pops up as you type it, and `<leader>sk` searches every keymap. Only what is listed as *ours* comes from this repo.
+[LazyVim](https://www.lazyvim.org/), close to stock, so its docs apply. **Leader is `Space`**; which-key pops up as you type it, and `<leader>sk` searches every keymap. Only what is listed as *ours* comes from this repo.
 
 ### Files, buffers, search
 
@@ -232,7 +232,7 @@ Runs through the `claude` and `codex` logins (subscriptions, not API keys).
 
 ### Formatting and linting
 
-Format-on-save is **off** (`vim.g.autoformat = false`, ours). LazyVim defaults it on, and maps `stylua` to lua and `nixfmt` to nix - which would rewrite `home.nix` or any `.lua` file here wholesale on a one-character edit.
+Format-on-save is **off** (`vim.g.autoformat = false`, ours). LazyVim's default would rewrite `home.nix` or any `.lua` file here wholesale on a one-character edit.
 
 Linting stays automatic for nix, dockerfile and fish; markdown is off.
 
@@ -277,7 +277,7 @@ Over SSH, yanks reach the local clipboard via OSC 52 (**ours**); `p` pastes from
 | `Ctrl-Shift-K` | Clear the zsh input line |
 | `Option` `Left` / `Right` | Word back / forward (sends `Esc-b` / `Esc-f`) |
 
-`Cmd+hjkl` uses Cmd because macOS never delivers it to terminal programs, so it cannot shadow a Neovim mapping - Option did, eating LazyVim's `<M-j>`/`<M-k>`. It costs WezTerm's own `Cmd+h` (hide app) and `Cmd+k` (clear scrollback).
+`Cmd+hjkl` cannot shadow a Neovim mapping, as Option did, because macOS never sends Cmd to terminal programs. It costs WezTerm's own `Cmd+h` (hide app) and `Cmd+k` (clear scrollback).
 
 WezTerm is a personal-setup macOS cask.
 
