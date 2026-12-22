@@ -50,7 +50,9 @@ elif [ "$OS" = Linux ]; then
     # reached through a symlink ("not a directory").
     dotfiles_csd3_home_manager "$DIR" switch --impure \
       --flake "$DIR#${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
-    exit
+    echo "==> Clearing old generations and unused store paths"
+    dotfiles_csd3_gc "$DIR" || echo "dotfiles: store cleanup failed; the switch itself is fine" >&2
+    exit 0
   fi
   exec home-manager switch --impure \
     --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"

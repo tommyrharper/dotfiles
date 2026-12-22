@@ -138,6 +138,10 @@ node installs plugins and mason tools once, after each reboot), compinit trusts
 its dump, starship skips `git_status`, lazy.nvim's update checker is off, and
 nvim's `nil` comes from Nix instead of a mason cargo build.
 
+`/home` is also small (50 GB), so on CSD3 `./rebuild.sh` ends by deleting
+generations older than 7 days and every store path nothing uses. Restart
+shells left open longer than that after a rebuild.
+
 Login shells share one ssh-agent per login node (`/tmp/ssh-agent-$USER`);
 with `AddKeysToAgent yes` in `~/.ssh/config` the passphrase is asked once per
 node, on first use.
