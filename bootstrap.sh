@@ -6,9 +6,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 echo "==> Step 0: setup profile from .env"
-# Before anything else, including the OS check: this decides which flake output
-# every step below builds, and a machine bootstrapped as the wrong profile is
-# worse than one that refuses to start. See .env.example and setup-env.sh.
+# First, as it decides which flake output every step builds (setup-env.sh).
 # shellcheck source=setup-env.sh
 . "$DIR/setup-env.sh"
 dotfiles_require_setup_env "$DIR"
@@ -47,8 +45,8 @@ else
 fi
 
 echo "==> Step 2: symlink this repo to ~/.dotfiles"
-# home.nix resolves its mkOutOfStoreSymlink paths through ~/.dotfiles, so this
-# has to exist before the first switch or the build will fail to find them.
+# home.nix resolves mkOutOfStoreSymlink paths through ~/.dotfiles, so the first switch
+# needs it.
 ln -sfn "$DIR" ~/.dotfiles
 
 if [ "$PLATFORM" = darwin ]; then
@@ -69,9 +67,8 @@ if [ "$PLATFORM" = darwin ]; then
     echo "    Edit flake.nix yourself before continuing."
     exit 1
   fi
-  # --impure plus DOTFILES_USER: flake.nix reads the username from the
-  # environment (see setup-env.sh). `sudo env` because sudo's env_reset would
-  # otherwise drop the variable before nix ever evaluates.
+  # flake.nix reads DOTFILES_USER, hence --impure (setup-env.sh); `sudo env` because
+  # env_reset drops it.
   sudo env DOTFILES_USER="$DOTFILES_USER" \
     "$NIX_BIN" run --inputs-from ~/.dotfiles nix-darwin#darwin-rebuild -- \
     switch --impure --flake ~/.dotfiles#"${FLAKE_HOST_LABEL}${DOTFILES_FLAKE_SUFFIX}"
@@ -79,8 +76,7 @@ if [ "$PLATFORM" = darwin ]; then
   # (Determinate adds nix to new shells' PATH) and re-run ./bootstrap.sh.
 else
   echo "==> Step 3: first home-manager switch"
-  # As the normal user, so no sudo or /etc/gitconfig step. Not installed yet,
-  # so run once from flake.lock; rebuild.sh calls the installed one after.
+  # As the normal user, so no sudo. Not installed yet, so run once from flake.lock.
   # --impure: flake.nix reads DOTFILES_USER (setup-env.sh).
   nix run --inputs-from ~/.dotfiles home-manager -- \
     switch --impure --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
@@ -94,8 +90,7 @@ else
   if [ "$CURRENT_SHELL" = "$ZSH_BIN" ]; then
     echo "    already $ZSH_BIN, nothing to do"
   elif ! "$ZSH_BIN" -lc 'exit 0' >/dev/null 2>&1; then
-    # Never chsh to a shell that doesn't run: sshd hands you your login shell
-    # and nothing else, so a bad one locks you out of the machine entirely.
+    # Never chsh to a shell that doesn't run: it locks you out of SSH entirely.
     echo "    WARNING: $ZSH_BIN does not start - leaving the login shell as $CURRENT_SHELL" >&2
   else
     # chsh rejects a shell missing from /etc/shells. Without sudo, a warning

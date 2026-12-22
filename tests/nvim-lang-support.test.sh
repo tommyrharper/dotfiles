@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Language support is LazyVim extras in home/.config/nvim/lazyvim.json. Pins:
-# 1. The language set never silently shrinks (:LazyExtras rewrites the file).
+# Static checks, no nvim or network:
+# 1. The language set in lazyvim.json never silently shrinks (:LazyExtras rewrites it).
 # 2. tools.nix keeps cargo, statix and rust-analyzer for the extras (AGENTS.md).
-# Static on purpose: no nvim, network or plugin install.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -34,8 +33,7 @@ assert_contains "$tools" 'name = "statix"' \
 assert_contains "$tools" 'name = "rust-analyzer"' \
   "tools.nix no longer declares rust-analyzer; nothing else installs it for lang.rust"
 
-# LazyVim defaults format-on-save to on. See tests/nvim-conform.test.sh for the
-# behavioural check; this one runs even when plugins are not installed.
+# nvim-conform.test.sh checks the behaviour; this runs even without plugins installed.
 assert_contains "$(cat "$options_file")" "vim.g.autoformat = false" \
   "format-on-save is no longer disabled in options.lua"
 

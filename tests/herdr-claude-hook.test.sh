@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# `herdr integration install claude` writes a hook with this machine's absolute home,
-# so each machine appends its own entry to the shared, public settings.json.
-# herdr-claude-hooks.jq (run by home.nix) must fold them into one $HOME entry.
+# `herdr integration install claude` adds a hook with this machine's absolute home to
+# the shared, public settings.json. herdr-claude-hooks.jq (run by home.nix) must fold
+# them into one $HOME entry.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -49,8 +49,8 @@ got=$(herdr_commands "$TMP_ROOT/out.json")
 [ "$(echo '{"a":1}' | jq -c -f "$FILTER")" = '{"a":1}' ] \
   || fail "a settings.json without hooks must pass through unchanged"
 
-# The real install against a throwaway HOME, twice, so a herdr upgrade that
-# changes the hook format shows up here rather than as duplicates in git.
+# The real install, twice, in a throwaway HOME, to catch a herdr upgrade that changes
+# the hook.
 if command -v herdr >/dev/null 2>&1; then
   mkdir -p "$TMP_ROOT/home/.claude"
   cp "$SETTINGS" "$TMP_ROOT/home/.claude/settings.json"

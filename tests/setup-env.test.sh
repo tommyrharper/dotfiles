@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# setup-env.sh gates bootstrap.sh and rebuild.sh: it must refuse every unchosen or
-# bogus .env, and return a suffix naming a real flake output (else the switch fails
-# halfway).
+# setup-env.sh must refuse every unchosen or bogus .env, and return a suffix naming a
+# real flake output (else the switch fails halfway).
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -95,8 +94,8 @@ pass "setup-env.sh resolves DOTFILES_USER from .env, falling back to the login u
 
 # --- the gate is wired into both entry points ------------------------------------
 
-# Both entry points must consult the gate before changing anything: run them
-# against a copy with no .env and every mutating command stubbed.
+# Both entry points must consult the gate first: run them with no .env and every
+# mutating command stubbed.
 stubbed_run() {
   local script=$1 tmp stub name
   tmp=$(dotfiles_test_tmproot "dotfiles-setup-env-gate")
@@ -150,8 +149,8 @@ for suffix in "" "-basic" "-blockchain" "-basic-blockchain"; do
 done
 pass "every suffix setup-env.sh can return names a real darwin and Linux flake output"
 
-# The username has to come from the environment, not from a tracked file:
-# a second, different DOTFILES_USER must move home.username with it.
+# The username must come from the environment: another DOTFILES_USER must move
+# home.username.
 other_user=$(cd "$ROOT" && DOTFILES_USER=someone-else nix eval --impure --raw \
   '.#darwinConfigurations.mac.config.home-manager.users.someone-else.home.username' 2>/dev/null) \
   || fail "flake.nix did not build for DOTFILES_USER=someone-else - the username is not coming from the environment"
@@ -159,8 +158,7 @@ other_user=$(cd "$ROOT" && DOTFILES_USER=someone-else nix eval --impure --raw \
   || fail "home.username is '$other_user', not the DOTFILES_USER the build was given"
 pass "flake.nix takes its username from DOTFILES_USER, so no tracked file names the account"
 
-# The suffix has to change what gets installed, not just the output name:
-# personal casks are the visible half of the difference on macOS.
+# The suffix must change what gets installed: on macOS, personal casks.
 personal_casks=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.${HOST_LABEL}.config.homebrew.casks" 2>/dev/null) \
   || fail "darwinConfigurations.${HOST_LABEL} homebrew.casks failed to evaluate"
 basic_casks=$(cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.${HOST_LABEL}-basic.config.homebrew.casks" 2>/dev/null) \
@@ -172,8 +170,7 @@ assert_not_contains "$basic_casks" '"slack"' \
   "DOTFILES_SETUP=basic must drop scope=personal casks, got: $basic_casks"
 pass "the -basic output really is usePersonalSetup = false (no personal casks)"
 
-# Same for the blockchain toggle: foundry is Nix-managed on macOS, so it shows
-# up in environment.systemPackages only when the suffix asks for it.
+# Same for the blockchain toggle: foundry is in macOS systemPackages only with it.
 system_package_names() {
   (cd "$ROOT" && nix eval --impure --json ".#darwinConfigurations.${HOST_LABEL}$1.config.environment.systemPackages" \
     --apply 'map (p: p.pname or p.name)' 2>/dev/null) \

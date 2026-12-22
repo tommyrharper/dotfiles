@@ -1,24 +1,7 @@
-# Source of truth for agent capabilities (skills, plugins) expected across
-# Codex, Claude Code, and opencode.
-#
-# This declares DESIRED state only. It never touches runtime/cache/plugin
-# internals (~/.codex/skills/.system, ~/.codex/plugins/cache,
-# ~/.claude/plugins/cache) - those stay owned by their own tools.
-#
-# Field reference (see README.md, "Agent capabilities"):
-#   name    - capability name.
-#   kind    - "skill" | "plugin".
-#   source  - skill/plugin: "owner/repo" for the `skills`/`claude plugin`/
-#             `codex plugin` CLI to fetch from, or "local" when no
-#             reproducible remote source exists (sync reports
-#             manual-action-required for these).
-#   targets - subset of ["codex", "claude", "opencode"].
-#   id      - plugin only: the "<plugin>@<marketplace>" id used by
-#             `claude plugin` / `codex plugin`.
+# Skills and plugins wanted across Codex, Claude Code and opencode: desired state only,
+# never the tools' own caches. Fields: README.md, "Agent capabilities".
 
 # --- skills, installed via the `skills` CLI (skills.sh) ---------------------
-# Check reads the stable Codex/Claude skill directories and Codex lockfile;
-# `skills add <source> -g --agent <agents> -y` is the install path.
 
 [[capability]]
 name = "quota-axi"
@@ -38,10 +21,7 @@ kind = "skill"
 source = "anthropics/skills"
 targets = ["claude", "codex", "opencode"]
 
-# "local" source skills were authored/installed with no tracked remote (the
-# `skills` CLI itself records source: null for these). Nothing to fetch on a
-# new machine - check reports them, sync always reports
-# manual-action-required rather than fabricating a source.
+# "local" skills have no tracked remote, so sync reports manual-action-required.
 [[capability]]
 name = "graphify"
 kind = "skill"
@@ -49,8 +29,6 @@ source = "local"
 targets = ["claude", "codex", "opencode"]
 
 # --- Claude Code plugins, installed via `claude plugin` ---------------------
-# `claude plugin list --json` is the read-only source of truth; sync runs
-# `claude plugin marketplace add <source>` then `claude plugin install <id>`.
 
 [[capability]]
 name = "caveman"

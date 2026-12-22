@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Formatting is on demand, never on save (vim.g.autoformat = false, AGENTS.md).
-# In a real nvim: saving changes nothing, and <leader>cf formats.
-# User VeryLazy is fired by hand: headless, lazy.nvim never emits it, and the
-# save check would pass on a config that does reformat.
+# Saving changes nothing and <leader>cf formats (vim.g.autoformat = false, AGENTS.md).
+# User VeryLazy is fired by hand: headless, lazy.nvim never emits it, and the save check
+# would pass on a config that does reformat.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

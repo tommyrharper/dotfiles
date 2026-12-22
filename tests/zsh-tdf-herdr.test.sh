@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# tdf must show pages inside a herdr pane and keep working outside one. tdf trusts
-# TERM_PROGRAM over the kitty reply, so in herdr (inheriting WezTerm's) it sends
-# iTerm2 images herdr drops; herdr answers kitty, so hiding TERM_PROGRAM suffices.
+# tdf must show pages inside a herdr pane and out. It trusts TERM_PROGRAM over the kitty
+# reply, so in herdr (inheriting WezTerm's) it sends iTerm2 images herdr drops; hiding
+# TERM_PROGRAM suffices, as herdr answers kitty.
 set -u
 
 # shellcheck source=tests/lib.sh
@@ -51,8 +51,8 @@ outside=$(run_zsh "" 'tdf some.pdf')
 assert_contains "$outside" "TERM_PROGRAM=[WezTerm]" \
   "outside herdr the wrapper hid TERM_PROGRAM too - WezTerm renders the iTerm2 protocol itself, and suppressing it would switch tdf to a protocol WezTerm handles worse (got: $outside)"
 
-# No tdf, no wrapper function: otherwise the wrapper's `command tdf` turns a
-# plain command-not-found into a confusing failure inside env.
+# No tdf, no wrapper: its `command tdf` would make command-not-found a confusing error
+# from env.
 no_tdf=$(HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" PATH="/usr/bin:/bin" \
   "$ZSH_BIN" -ic 'whence -w tdf' 2>/dev/null)
 assert_not_contains "$no_tdf" function \
