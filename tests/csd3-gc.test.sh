@@ -44,7 +44,7 @@ for path in "$nix" "$git" "$input"; do
   [ "$(readlink "$roots/${path##*/}")" = "$path" ] || fail "$path is not a GC root"
 done
 [ ! -L "$roots/old-input" ] || fail "a previous flake input is still a GC root"
-[ "$(tail -n1 "$tmp/calls")" = "nix-collect-garbage --delete-older-than 7d" ] \
+[ "$(tail -n1 "$tmp/calls")" = "nix-collect-garbage --quiet --delete-older-than 7d" ] \
   || fail "garbage must be collected last, got: $(cat "$tmp/calls")"
 
 : > "$tmp/calls"

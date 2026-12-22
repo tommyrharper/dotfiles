@@ -50,9 +50,12 @@ elif [ "$OS" = Linux ]; then
     # reached through a symlink ("not a directory").
     dotfiles_csd3_home_manager "$DIR" switch --impure \
       --flake "$DIR#${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
-    echo "==> Clearing old generations and unused store paths"
-    dotfiles_csd3_gc "$DIR" || echo "dotfiles: store cleanup failed; the switch itself is fine" >&2
-    exit 0
+    # In the background: deleting one old nixpkgs takes NFS ~20 minutes.
+    echo "==> Clearing old generations and unused store paths (log: ~/.nix-portable/gc.log)"
+    # shellcheck disable=SC2016  # expanded by the inner bash
+    nohup setsid bash -c '. "$1/csd3/nix-portable.sh"; dotfiles_csd3_gc "$1"' _ "$DIR" \
+      >~/.nix-portable/gc.log 2>&1 </dev/null &
+    exit
   fi
   exec home-manager switch --impure \
     --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
