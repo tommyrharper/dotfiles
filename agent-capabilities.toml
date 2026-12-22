@@ -10,12 +10,6 @@ source = "kunchenguid/quota-axi"
 targets = ["claude", "codex", "opencode"]
 
 [[capability]]
-name = "find-skills"
-kind = "skill"
-source = "vercel-labs/skills"
-targets = ["claude", "codex", "opencode"]
-
-[[capability]]
 name = "skill-creator"
 kind = "skill"
 source = "anthropics/skills"
