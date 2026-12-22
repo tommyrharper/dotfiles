@@ -73,6 +73,29 @@ dotfiles_csd3_home_manager() {
     "/nix/store/${np_nix##*/}/bin" "$@"
 }
 
+# Frees what no generation of the last 7 days needs; shells still open may be
+# running the generation before the newest.
+#   dotfiles_csd3_gc <dotfiles dir>
+dotfiles_csd3_gc() {
+  local roots="${NP_LOCATION:-$HOME}/.nix-portable/nix/var/nix/gcroots/nix-portable"
+  local registration bundled inputs path
+  # nix-portable unpacks its own Nix without registering it, and a GC deletes
+  # unregistered paths and ignores roots on them: it would delete the Nix it
+  # runs on. The script carries the registration, so load it first.
+  registration="$(LC_ALL=C sed -n '/^ *reg="\/nix\/store\//,/"$/{s/^ *reg="//;s/"$//;p;}' "$DOTFILES_CSD3_NP")"
+  bundled="$(LC_ALL=C grep -aoE '/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+' "$DOTFILES_CSD3_NP")"
+  [ -n "$registration" ] && [ -n "$bundled" ] \
+    || { echo "dotfiles: cannot tell which store paths are nix-portable's own" >&2; return 1; }
+  printf '%s\n' "$registration" | dotfiles_csd3_np nix-store --load-db || return
+  # The flake's inputs too: nixpkgs alone is ~50k files to write again on NFS.
+  inputs="$(dotfiles_csd3_np nix flake archive --json "$1" | grep -oE '/nix/store/[^"]+')" || return
+  rm -rf "$roots" && mkdir -p "$roots" || return
+  for path in $bundled $inputs; do
+    ln -sfn "$path" "$roots/${path##*/}" || return
+  done
+  dotfiles_csd3_np nix-collect-garbage --delete-older-than 7d
+}
+
 # The store path ~/.nix-profile ends at, read link by link: readlink -f
 # cannot, because /nix does not exist outside the namespace.
 dotfiles_csd3_profile() {
