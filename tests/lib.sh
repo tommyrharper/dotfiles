@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# tests/lib.sh - shared primitives for dotfiles behavior tests.
-#
-# Source this from a test file:
+# Shared primitives for the tests. ROOT is the repository root. Source it from a test:
 #   # shellcheck source=tests/lib.sh
 #   . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-#
-# ROOT is exported as the repository root (this file lives in tests/).
 
 if [ -n "${DOTFILES_TEST_LIB_SOURCED:-}" ]; then
   return 0
@@ -15,10 +11,8 @@ DOTFILES_TEST_LIB_SOURCED=1
 # shellcheck disable=SC2034
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# flake.nix takes the username from this variable (see setup-env.sh), so every
-# `nix eval` of a flake output below needs it set and --impure passed. Pinned
-# to a fixed synthetic name, and overriding whatever the surrounding shell has,
-# so evaluations come out identical on any machine and on CI.
+# flake.nix reads the username from this (setup-env.sh), so `nix eval` needs it and
+# --impure. Pinned, so evaluations match on any machine and CI.
 export DOTFILES_USER=dotfiles-test-user
 # shellcheck disable=SC2034
 FLAKE_USER="$DOTFILES_USER"
@@ -34,11 +28,9 @@ pass() {
 
 # --- self-cleaning temp root -------------------------------------------------
 
-# Callers use tmproot from a command substitution, so it runs in a subshell:
-# anything it registers there (an array entry, an EXIT trap) dies with that
-# subshell - and an EXIT trap registered inside it fires immediately, deleting
-# the directory it just handed back. So the trap is armed here, in the caller's
-# own shell, and the list of directories lives in a file both shells can see.
+# Callers run tmproot in a command substitution, whose subshell would lose an array
+# entry and fire an EXIT trap at once. So the trap is armed here, and the directories
+# are listed in a file.
 DOTFILES_TEST_CLEANUP_LIST=$(mktemp "${TMPDIR:-/tmp}/dotfiles-test-cleanup.XXXXXX")
 
 dotfiles_test_cleanup() {

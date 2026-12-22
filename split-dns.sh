@@ -1,8 +1,7 @@
 #!/bin/bash
-# Syncs macOS per-domain resolvers from split-dns.private: each "<domain>
-# <nameserver>" line becomes /etc/resolver/<domain>, which macOS applies to
-# that domain and every subdomain. Files this script wrote but no longer
-# listed are removed; files it did not write are never touched.
+# Syncs macOS per-domain resolvers from split-dns.private: each "<domain> <nameserver>"
+# line becomes /etc/resolver/<domain>, which covers its subdomains too. Files this
+# script wrote but no longer listed are removed; others are never touched.
 #
 #   split-dns.sh <config> [resolver-dir]
 set -u

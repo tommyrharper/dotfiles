@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Asking avante about a visual selection must work on a cold nvim.
-# LazyVim's ai.avante extra binds its load keys in normal mode only, and avante's
-# visual maps exist only after setup(), so plugins/avante.lua re-declares the keys
-# with mode = { "n", "v" }. Drop that and selections stop reaching avante.
+# Asking avante about a visual selection must work on a cold nvim. LazyVim's extra binds
+# its load keys in normal mode only, and avante's visual maps exist only after setup(),
+# so plugins/avante.lua binds them with mode = { "n", "v" }.
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
-# Reads the gitignored root .env: the setup profile (the flake output suffix
-# bootstrap.sh and rebuild.sh append) and the username (exported for
-# flake.nix's `builtins.getEnv "DOTFILES_USER"`). Source it, don't run it:
+# Reads the setup profile and username from the gitignored root .env, which flake.nix
+# cannot: an untracked file never reaches the Nix store. Source it, don't run it:
 #
 #   . "$DIR/setup-env.sh"
 #   dotfiles_require_setup_env "$DIR"   # sets DOTFILES_SETUP, BLOCKCHAIN_DEV,
 #                                       # DOTFILES_FLAKE_SUFFIX, DOTFILES_USER
-#
-# Not read in flake.nix: an untracked file never reaches the Nix store.
 
-# Fails - loudly, and without touching anything - unless $1/.env names a valid
-# setup. Both callers gate on this before any install, symlink, or switch: a
-# machine built as the wrong profile is worse than one that refuses to start.
+# Fails, touching nothing, unless $1/.env names a valid setup. Callers gate on it first:
+# a machine built as the wrong profile is worse than one that refuses to start.
 dotfiles_require_setup_env() {
   local dir="$1" env_file value blockchain username
 
@@ -23,14 +19,12 @@ dotfiles_require_setup_env() {
     return 1
   fi
 
-  # Read the one key out rather than sourcing the file: .env is hand-edited and
-  # both callers run sudo, so an unrelated typo must not execute as shell code.
-  # Last assignment wins, the way a shell would resolve it.
+  # Not sourced: .env is hand-edited and both callers run sudo, so a typo must not
+  # execute. Last assignment wins, as in a shell.
   value="$(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?DOTFILES_SETUP=["'\'']?([A-Za-z]*).*/\2/p' "$env_file" | tail -n1)"
   blockchain="$(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?BLOCKCHAIN_DEV=["'\'']?([A-Za-z]*).*/\2/p' "$env_file" | tail -n1)"
-  # Captured raw, unlike the two above, then validated below: silently
-  # truncating a malformed username at the first odd character would build a
-  # home directory for someone who doesn't exist.
+  # Captured raw and validated below: truncating a malformed username would build a home
+  # directory for someone who doesn't exist.
   username="$(sed -nE 's/^[[:space:]]*(export[[:space:]]+)?DOTFILES_USER=["'\'']?([^"'\''#]*).*/\2/p' "$env_file" | tail -n1)"
   username="${username%"${username##*[![:space:]]}"}"
 
@@ -59,9 +53,8 @@ dotfiles_require_setup_env() {
       ;;
   esac
 
-  # Blank means "whoever is logged in", which is the right answer on almost
-  # every machine. Resolve it here, before either caller reaches a sudo call:
-  # sudo resets $USER to root, so the real user has to be read first.
+  # Blank means whoever is logged in. Resolved before any sudo, which resets $USER to
+  # root.
   if [ -z "$username" ]; then
     username="$(id -un)"
   fi

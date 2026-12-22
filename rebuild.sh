@@ -2,9 +2,7 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
-# Same gate bootstrap.sh runs, and for the same reason: this picks the flake
-# output built below, so a missing or bogus .env must stop the rebuild before
-# it touches anything. See .env.example and setup-env.sh.
+# First, as it picks the flake output built below (setup-env.sh).
 # shellcheck source=setup-env.sh
 . "$DIR/setup-env.sh"
 dotfiles_require_setup_env "$DIR"
@@ -19,14 +17,12 @@ if [ "$OS" = Darwin ]; then
     echo "Edit flake.nix yourself before continuing." >&2
     exit 1
   fi
-  # -f /etc/gitconfig, not --system: --system resolves per-git-binary and can
-  # land in a nix store path a wrapped git considers "system", not the fixed
-  # path Nix's own libgit2 fetcher reads.
+  # Not --system: a wrapped git's can be in the nix store, not where Nix's libgit2
+  # reads.
   sudo git config -f /etc/gitconfig --get-all safe.directory 2>/dev/null | grep -qx "$DIR" \
     || sudo git config -f /etc/gitconfig --add safe.directory "$DIR"
-  # --impure plus DOTFILES_USER: flake.nix reads the username from the
-  # environment (see setup-env.sh), and sudo's env_reset would otherwise drop
-  # it before nix evaluates.
+  # flake.nix reads DOTFILES_USER, hence --impure (setup-env.sh); `sudo env` because
+  # env_reset drops it.
   exec sudo env DOTFILES_USER="$DOTFILES_USER" \
     /run/current-system/sw/bin/darwin-rebuild switch --impure \
     --flake ~/.dotfiles#"${HOST_LABEL}${DOTFILES_FLAKE_SUFFIX}"
@@ -39,9 +35,7 @@ elif [ "$OS" = Linux ]; then
       exit 1
       ;;
   esac
-  # No sudo: standalone home-manager runs entirely as the normal user, so the
-  # exported DOTFILES_USER reaches nix as-is. --impure is what lets flake.nix
-  # read it (see setup-env.sh).
+  # No sudo, so the exported DOTFILES_USER reaches nix; --impure lets flake.nix read it.
   exec home-manager switch --impure \
     --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
 else

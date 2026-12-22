@@ -25,21 +25,18 @@ nix eval --impure --raw \
   "$ROOT#darwinConfigurations.mac.config.home-manager.users.${FLAKE_USER}.programs.zsh.initContent" \
   >"$ZDOTDIR/.zshrc"
 
-# Real EDITOR on purpose: unset, zsh picks emacs, where Esc-b/Esc-f are pre-bound
-# and the test passes for the wrong reason.
+# With EDITOR unset, zsh picks emacs, where Esc-b/Esc-f are pre-bound and the test proves nothing.
 lookup() {
   HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic "bindkey '$1'" 2>/dev/null
 }
 
-# `main` is viins on a bare box but emacs on macOS (/etc/zshrc runs `bindkey -e`),
-# so check the four sequences are bound in whatever `main` is. On emacs the CSI pair
-# is the half only this config provides.
+# `main` is viins on a bare box but emacs on macOS (/etc/zshrc runs `bindkey -e`), so
+# check whatever it is. On emacs only the CSI pair comes from this config.
 keymap=$(HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic 'bindkey -lL main' 2>/dev/null)
 [ -n "$keymap" ] \
   || fail "could not read the main keymap; zsh did not start with this config, so nothing below is being tested"
 
-# Esc-b/Esc-f is what wezterm.lua sends; CSI 1;3D/1;3C is what a terminal sends
-# for a modified arrow when nothing remaps it. Either can arrive, so bind both.
+# wezterm.lua sends Esc-b/Esc-f; a terminal that remaps nothing sends CSI 1;3D/1;3C.
 check() {
   local seq=$1 widget=$2 actual
   actual=$(lookup "$seq")

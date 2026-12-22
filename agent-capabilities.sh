@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Check/sync agent-capabilities.toml against this machine (README.md, "Agent
-# capabilities"), only through the `skills` CLI, `claude plugin` and `codex
-# plugin`, never cache or plugin internals. Paths come only from $HOME and
-# $PATH, so tests use a fixture $HOME and stub binaries.
+# capabilities"), only through the `skills` CLI, `claude plugin` and `codex plugin`.
+# Paths come only from $HOME and $PATH, so tests can fake both.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -73,9 +72,8 @@ manifest_json() {
 
 # --- skills CLI helpers -------------------------------------------------
 
-# Maps our target vocabulary to the slug `skills add --agent` expects.
-# opencode is check-only: it reads the Codex/Claude skill directories as
-# compatibility sources.
+# The slug `skills add --agent` expects. opencode is check-only: it reads the
+# Codex/Claude skill directories.
 skill_agent_slug() {
   case "$1" in
     codex) echo "codex" ;;
@@ -133,9 +131,8 @@ content_hash() {
     sha256sum "$dir" | cut -d' ' -f1
     return
   fi
-  # ponytail: assumes no filenames containing newlines; skill directories are
-  # git-cloned/tool-installed content, not adversarial input. Switch to NUL-
-  # delimited find/sort/xargs if that stops holding.
+  # ponytail: assumes no newlines in filenames; NUL-delimit find/sort/xargs if that
+  # stops holding.
   find "$dir" -type f | LC_ALL=C sort | xargs -I{} sha256sum "{}" 2>/dev/null \
     | sha256sum | cut -d' ' -f1
 }
