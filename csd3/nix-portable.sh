@@ -93,7 +93,7 @@ dotfiles_csd3_gc() {
   for path in $bundled $inputs; do
     ln -sfn "$path" "$roots/${path##*/}" || return
   done
-  dotfiles_csd3_np nix-collect-garbage --delete-older-than 7d
+  dotfiles_csd3_np nix-collect-garbage --quiet --delete-older-than 7d
 }
 
 # The store path ~/.nix-profile ends at, read link by link: readlink -f
@@ -127,7 +127,11 @@ dotfiles_csd3_shell() {
       export DOTFILES_CSD3_LD_LIBRARY_PATH="$LD_LIBRARY_PATH"
       unset LD_LIBRARY_PATH
     fi
-    DOTFILES_CSD3_INSIDE=1 dotfiles_csd3_np nix shell "$profile" -c zsh "$@" )
+    # nix-portable runs store/<its nix>/bin/$1. Not `nix shell`: that waits for
+    # the store's GC lock, so a cleanup would hang logins on other nodes.
+    # shellcheck disable=SC2016  # expanded by the zsh inside the namespace
+    DOTFILES_CSD3_INSIDE=1 dotfiles_csd3_np "../../${profile##*/}/bin/zsh" -fc \
+      'PATH="$1/bin:$PATH"; shift; exec zsh "$@"' zsh "$profile" "$@" )
 }
 
 # One ssh-agent per login node, at a fixed socket, reused by every shell there:
