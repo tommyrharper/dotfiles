@@ -74,20 +74,16 @@ code { background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius
 const $ = (id) => document.getElementById(id);
 let tools = [];
 const picked = (group) => $(group).querySelector('[aria-pressed=true]').dataset.v;
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 function drawTools() {
   const platform = picked('platform'), scope = picked('scope'), q = $('q').value.trim().toLowerCase();
   const shown = tools.filter((t) => t.via[platform] && (!scope || t.scope === scope) && t.name.toLowerCase().includes(q));
   $('count').textContent = `${shown.length} of ${tools.filter((t) => t.via[platform]).length} tools`;
-  $('rows').replaceChildren(...shown.map((t) => {
-    const tr = document.createElement('tr');
-    const name = Object.assign(document.createElement('td'), { className: 'name', textContent: t.name });
-    if (t.updatePolicy === 'fast') name.append(Object.assign(document.createElement('span'), { className: 'tag live', textContent: 'tracks latest' }));
-    tr.append(name,
-      Object.assign(document.createElement('td'), { className: 'scope dim', textContent: t.scope }),
-      Object.assign(document.createElement('td'), { textContent: t.via[platform] }));
-    return tr;
-  }));
+  $('rows').replaceChildren(...shown.map((t) => el('tr', {},
+    el('td', { className: 'name', textContent: t.name }, ...(t.updatePolicy === 'fast' ? [el('span', { className: 'tag live', textContent: 'tracks latest' })] : [])),
+    el('td', { className: 'scope dim', textContent: t.scope }),
+    el('td', { textContent: t.via[platform] }))));
   if (!shown.length) $('rows').innerHTML = '<tr><td class="none" colspan="3">Nothing matches.</td></tr>';
 }
 
