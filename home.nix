@@ -389,6 +389,28 @@ in
       # Skips dirs holding CACHEDIR.TAG (e.g. cargo's target/).
       exclude_caches = true;
       exclude_if_present = [ ".nobackup" ];
+      # Finished imaging runs' images can be remade from summary.json; an unfinished run's settings
+      # may exist only in evaluations/. Unmarks a run whose summary is gone (resumed) or half-written.
+      commands = lib.optionals (!isDarwin) [{
+        before = "action";
+        when = [ "create" ];
+        run = [ "${pkgs.writeShellScript "mark-finished-runs" ''
+          for dir in "$HOME"/ri-reproducibility/results/nested-sampling/*/evaluations; do
+            [ -d "$dir" ] || continue
+            summary="''${dir%/*}/summary.json" mark="$dir/.nobackup"
+            if [ ! -e "$summary" ]; then
+              rm -f "$mark"
+            elif [ ! "$mark" -nt "$summary" ]; then
+              if ${lib.getExe pkgs.jq} -e 'has("evaluations")' "$summary" >/dev/null 2>&1; then
+                touch "$mark"
+              else
+                rm -f "$mark"
+              fi
+            fi
+          done
+          exit 0
+        ''}" ];
+      }];
       one_file_system = true;
       # Skip dirs only rootless containers' subuids can read, instead of failing the run.
       borg_exit_codes = [{ code = 105; treat_as = "warning"; }];
