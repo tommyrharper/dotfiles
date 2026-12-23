@@ -533,7 +533,8 @@ run_bootstrap_login_shell_block() {
   printf '#!/bin/sh\necho "dotfiles-test:x:1000:1000::%s:%s"\n' "$home" "$current_shell" > "$stub/getent"
   printf '#!/bin/sh\nprintf "chsh %%s\\n" "$*" >> "%s"\n' "$log" > "$stub/chsh"
   if [ "$sudo_ok" = yes ]; then
-    printf '#!/bin/sh\nprintf "sudo %%s\\n" "$*" >> "%s"\n' "$log" > "$stub/sudo"
+    # Read tee's input, or the echo piping into it can die of SIGPIPE.
+    printf '#!/bin/sh\nprintf "sudo %%s\\n" "$*" >> "%s"\ncase $1 in tee) cat >/dev/null ;; esac\n' "$log" > "$stub/sudo"
   else
     printf '#!/bin/sh\nprintf "sudo %%s\\n" "$*" >> "%s"\necho "sudo: a password is required" >&2\nexit 1\n' "$log" > "$stub/sudo"
   fi
