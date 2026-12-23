@@ -797,27 +797,9 @@ test_darwin_login_shell_untouched() {
   pass "bootstrap.sh's macOS branch leaves the login shell alone"
 }
 
-test_darwin_excludes_ubuntu_only_tools
-test_darwin_has_no_systemd_units
-test_darwin_config_free_of_linux_only_text
-test_linux_home_configurations_evaluate
-test_linux_home_manager_cli_enabled
-test_linux_treesitter_buildtools_present
-test_linux_nodejs_present_for_npm_backed_native_tools
-test_linux_npm_config_prefix_exported
-test_linux_native_install_tools_wired
-test_herdr_integrations_run_after_native_install_on_linux
-test_linux_archive_tools_present_for_native_installers
-test_linux_native_install_fault_isolation
-test_darwin_native_install_only_homebrewless_tools
-test_linux_ssh_agent_persists
-test_linux_ssh_agent_lingers_across_sessions
-test_darwin_ssh_agent_not_duplicated
-test_bootstrap_sets_zsh_login_shell_on_linux
-test_darwin_login_shell_untouched
-test_linux_rootless_docker_service
-test_darwin_rootless_docker_absent
-test_uv_selected_on_both_platforms
-test_python3_linux_only_for_mason
-test_bootstrap_installs_uidmap_on_linux
-test_darwin_uidmap_step_absent
+# Four at a time: each is mostly `nix eval`.
+if [ $# -gt 0 ]; then
+  "$1"
+else
+  declare -F | awk '$3 ~ /^test_/ { print $3 }' | xargs -P 4 -n 1 bash "${BASH_SOURCE[0]}"
+fi
