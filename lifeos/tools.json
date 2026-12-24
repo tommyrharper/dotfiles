@@ -22,7 +22,7 @@
     "scope": "personal",
     "updatePolicy": "stable",
     "via": {
-      "macos": "Homebrew cask",
+      "macos": "Mac App Store",
       "ubuntu": null
     }
   },

@@ -46,17 +46,18 @@ in
   system.activationScripts.postActivation.text = ''
     /bin/bash ${./split-dns.sh} /Users/${user}/.dotfiles/split-dns.private \
       || echo "WARNING: split-dns.sh failed, see above" >&2
+    # Run as the user in their GUI session: System Events owns Login Items.
+    loginApps=()
+    for app in ${lib.escapeShellArgs (map (a: "/Applications/${a}.app") sel.loginApps)}; do
+      if [ -d "$app" ]; then loginApps+=("$app"); fi
+    done
+    if [ ''${#loginApps[@]} -gt 0 ]; then
+      /bin/launchctl asuser "$(/usr/bin/id -u ${user})" /usr/bin/sudo -u ${user} \
+        /usr/bin/osascript ${./login-items.applescript} "''${loginApps[@]}" \
+        || echo "WARNING: adding Login Items failed, see above" >&2
+    fi
     { /usr/bin/dscacheutil -flushcache && /usr/bin/killall -HUP mDNSResponder; } || true
   '';
-  # A launchd agent per app instead of System Settings login items, which
-  # only System Events can write and which need an Automation prompt.
-  launchd.user.agents = lib.listToAttrs (map (app: {
-    name = "open-at-login-${lib.toLower app}";
-    value.serviceConfig = {
-      ProgramArguments = [ "/usr/bin/open" "-g" "-a" app ];
-      RunAtLoad = true;
-    };
-  }) sel.loginApps);
   nix-homebrew = {
     enable = true;
     inherit user;
@@ -69,5 +70,6 @@ in
     onActivation.extraFlags = [ "--force" ];
     brews = map sel.brewName sel.brewTools;
     casks = map sel.brewName sel.caskTools;
+    masApps = lib.listToAttrs (map (t: lib.nameValuePair t.name (sel.masId t)) sel.masTools);
   };
 }

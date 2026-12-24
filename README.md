@@ -207,7 +207,8 @@ Optional overrides:
 | `nativeInstallNpmPackage` | Same idea, for a tool distributed only as an npm package   |
 | `nativeInstallUvTool`     | Same idea, for a PyPI CLI installed with `uv tool install` |
 | `nativeInstallBinName`    | Launcher name the "already installed" skip-check looks for |
-| `openAtLogin`             | macOS app name (`open -a`) for a launchd agent that opens it at login |
+| `openAtLogin`             | macOS app name (`/Applications/<name>.app`) added to Login Items on rebuild |
+| `masId`                   | Mac App Store id; installs with `mas` instead of a formula or cask |
 
 Each `tools.nix` entry comments why it is wired as it is. If you don't use a tool, delete its entry; for `herdr`, also the `installHerdrAgentIntegrations` block in `home.nix`.
 
