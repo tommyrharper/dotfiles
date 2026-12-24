@@ -60,7 +60,6 @@ in
   nixTools = lib.filter useNix enabled;
   brewTools = lib.filter (t: useHomebrew t && !isCaskTool t && !isMasTool t) enabled;
   caskTools = lib.filter (t: useHomebrew t && isCaskTool t) enabled;
-  masTools = lib.filter (t: useHomebrew t && isMasTool t) enabled;
   inherit nativeTools;
   loginApps = map openAtLogin (lib.filter (t: useHomebrew t && openAtLogin t != null) enabled);
   # Of the useNative-selected tools, only the subset with a working,
