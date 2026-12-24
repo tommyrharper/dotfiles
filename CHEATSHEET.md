@@ -169,7 +169,11 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 
 ### macOS GUI apps (casks, personal setup only)
 
-WezTerm, OpenSuperWhisper, Clipy, Bitwarden, Tailscale, Slack, Discord, Notion, Figma, Altair GraphQL Client, MongoDB Compass, Todoist, Anki, Zoom, Skim (PDF reader). Install Bitwarden from the Mac App Store by hand. OpenSuperWhisper, Clipy, Bitwarden and Tailscale open at login.
+WezTerm, OpenSuperWhisper, Clipy, Tailscale, Slack, Discord, Notion, Figma, Altair GraphQL Client, MongoDB Compass, Anki, Zoom, Skim (PDF reader). OpenSuperWhisper, Clipy, Bitwarden and Tailscale open at login.
+
+### Mac App Store apps (personal setup only)
+
+Bitwarden, Keynote, Pages, Numbers, Goodnotes, Notability, Microsoft Outlook, WhatsApp, Todoist. Any other App Store app is uninstalled on rebuild.
 
 ## Neovim
 

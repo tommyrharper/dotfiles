@@ -22,7 +22,7 @@
     "scope": "personal",
     "updatePolicy": "stable",
     "via": {
-      "macos": "Mac App Store, by hand",
+      "macos": "Mac App Store",
       "ubuntu": null
     }
   },
@@ -243,6 +243,15 @@
     }
   },
   {
+    "name": "goodnotes",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
+    }
+  },
+  {
     "name": "herdr",
     "scope": "basic",
     "updatePolicy": "fast",
@@ -258,6 +267,15 @@
     "via": {
       "macos": null,
       "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "keynote",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
     }
   },
   {
@@ -288,6 +306,15 @@
     }
   },
   {
+    "name": "microsoft-outlook",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
+    }
+  },
+  {
     "name": "mongodb-compass",
     "scope": "personal",
     "updatePolicy": "stable",
@@ -306,11 +333,29 @@
     }
   },
   {
+    "name": "notability",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
+    }
+  },
+  {
     "name": "notion",
     "scope": "personal",
     "updatePolicy": "stable",
     "via": {
       "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "numbers",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
       "ubuntu": null
     }
   },
@@ -338,6 +383,15 @@
     "updatePolicy": "stable",
     "via": {
       "macos": "Homebrew cask",
+      "ubuntu": null
+    }
+  },
+  {
+    "name": "pages",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
       "ubuntu": null
     }
   },
@@ -495,11 +549,11 @@
     }
   },
   {
-    "name": "todoist-app",
+    "name": "todoist",
     "scope": "personal",
     "updatePolicy": "stable",
     "via": {
-      "macos": "Homebrew cask",
+      "macos": "Mac App Store",
       "ubuntu": null
     }
   },
@@ -546,6 +600,15 @@
     "via": {
       "macos": "Nix",
       "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "whatsapp",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
     }
   },
   {

@@ -85,8 +85,18 @@
   { name = "wezterm"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "opensuperwhisper"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "OpenSuperWhisper"; }
   { name = "clipy"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "Clipy"; }
-  # App Store build (sandboxed, unlike the cask), installed by hand: AGENTS.md, masApps
+
+  # Mac App Store apps. List every one to keep: rebuilds uninstall the rest (AGENTS.md, masApps).
+  # Bitwarden from here, not the cask: the App Store build is sandboxed.
   { name = "bitwarden"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 1352778147; openAtLogin = "Bitwarden"; }
+  { name = "keynote"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 409183694; }
+  { name = "pages"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 409201541; }
+  { name = "numbers"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 409203825; }
+  { name = "goodnotes"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 1444383602; }
+  { name = "notability"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 360593530; }
+  { name = "microsoft-outlook"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 985367838; }
+  { name = "whatsapp"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 310633997; }
+  { name = "todoist"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 585829637; }
   # the standalone app; the `tailscale` formula is only the CLI and daemon
   { name = "tailscale-app"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "Tailscale"; }
   { name = "slack"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
@@ -95,7 +105,6 @@
   { name = "figma"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "altair-graphql-client"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "mongodb-compass"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
-  { name = "todoist-app"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "anki"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "zoom"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   # the PDF reader, not the `sk` fuzzy finder that also calls itself skim

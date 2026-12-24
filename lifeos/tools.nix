@@ -7,7 +7,7 @@ let
   installer = currentPlatform:
     let s = import ../tool-selection.nix { inherit lib currentPlatform; usePersonalSetup = true; blockchainDev = true; };
     in t:
-      if s.useHomebrew t && s.isMasTool t then "Mac App Store, by hand"
+      if s.useHomebrew t && s.isMasTool t then "Mac App Store"
       else if s.useHomebrew t then (if s.isCaskTool t then "Homebrew cask" else "Homebrew")
       else if s.useNix t then "Nix"
       else if s.useNative t then
