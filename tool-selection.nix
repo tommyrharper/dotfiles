@@ -48,16 +48,18 @@ let
   nativeInstallNpmPackage = t: t.nativeInstallNpmPackage or null;
   nativeInstallUvTool = t: t.nativeInstallUvTool or null;
   nativeInstallBinName = t: t.nativeInstallBinName or t.name;
+  openAtLogin = t: t.openAtLogin or null;
 
   enabled = lib.filter isEnabled tools;
   nativeTools = lib.filter useNative enabled;
 in
 {
-  inherit isEnabled isForCurrentPlatform useNix useHomebrew useNative hasHomebrew isCaskTool brewName nixName nativeInstallUrl nativeInstallNpmPackage nativeInstallUvTool nativeInstallBinName;
+  inherit isEnabled isForCurrentPlatform useNix useHomebrew useNative hasHomebrew isCaskTool brewName nixName nativeInstallUrl nativeInstallNpmPackage nativeInstallUvTool nativeInstallBinName openAtLogin;
   nixTools = lib.filter useNix enabled;
   brewTools = lib.filter (t: useHomebrew t && !isCaskTool t) enabled;
   caskTools = lib.filter (t: useHomebrew t && isCaskTool t) enabled;
   inherit nativeTools;
+  loginApps = map openAtLogin (lib.filter (t: useHomebrew t && openAtLogin t != null) enabled);
   # Of the useNative-selected tools, only the subset with a working,
   # unattended installer actually wired up - see tools.nix's nativeInstallUrl
   # comment for each tool's non-interactive install path and why it's safe

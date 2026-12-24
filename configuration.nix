@@ -48,6 +48,15 @@ in
       || echo "WARNING: split-dns.sh failed, see above" >&2
     { /usr/bin/dscacheutil -flushcache && /usr/bin/killall -HUP mDNSResponder; } || true
   '';
+  # A launchd agent per app instead of System Settings login items, which
+  # only System Events can write and which need an Automation prompt.
+  launchd.user.agents = lib.listToAttrs (map (app: {
+    name = "open-at-login-${lib.toLower app}";
+    value.serviceConfig = {
+      ProgramArguments = [ "/usr/bin/open" "-g" "-a" app ];
+      RunAtLoad = true;
+    };
+  }) sel.loginApps);
   nix-homebrew = {
     enable = true;
     inherit user;
