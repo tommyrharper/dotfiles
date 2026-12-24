@@ -423,6 +423,15 @@
     }
   },
   {
+    "name": "pyright",
+    "scope": "basic",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Nix",
+      "ubuntu": "Nix"
+    }
+  },
+  {
     "name": "python3",
     "scope": "basic",
     "updatePolicy": "stable",

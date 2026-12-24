@@ -44,6 +44,8 @@
   { name = "rust-analyzer"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
   # nvim's Nix linter, which LazyVim never installs (AGENTS.md, Neovim)
   { name = "statix"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
+  # Claude Code's pyright-lsp plugin (home/.claude/settings.json) needs pyright-langserver on PATH; mason's copy is nvim-only
+  { name = "pyright"; scope = "basic"; platform = "all"; updatePolicy = "stable"; }
 
   # Blockchain dev tools, installed only when .env has BLOCKCHAIN_DEV=true.
   # foundry is one derivation, four binaries: forge, cast, anvil, chisel.
