@@ -85,7 +85,7 @@
   { name = "wezterm"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; }
   { name = "opensuperwhisper"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "OpenSuperWhisper"; }
   { name = "clipy"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "Clipy"; }
-  # App Store build: sandboxed, unlike the cask's direct download
+  # App Store build (sandboxed, unlike the cask), installed by hand: AGENTS.md, masApps
   { name = "bitwarden"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; masId = 1352778147; openAtLogin = "Bitwarden"; }
   # the standalone app; the `tailscale` formula is only the CLI and daemon
   { name = "tailscale-app"; scope = "personal"; platform = "macos"; updatePolicy = "stable"; isCask = true; openAtLogin = "Tailscale"; }

@@ -22,7 +22,7 @@
     "scope": "personal",
     "updatePolicy": "stable",
     "via": {
-      "macos": "Mac App Store",
+      "macos": "Mac App Store, by hand",
       "ubuntu": null
     }
   },

@@ -49,7 +49,8 @@ in
     # Run as the user in their GUI session: System Events owns Login Items.
     loginApps=()
     for app in ${lib.escapeShellArgs (map (a: "/Applications/${a}.app") sel.loginApps)}; do
-      if [ -d "$app" ]; then loginApps+=("$app"); fi
+      if [ -d "$app" ]; then loginApps+=("$app")
+      else echo "WARNING: $app is not installed, so not in Login Items" >&2; fi
     done
     if [ ''${#loginApps[@]} -gt 0 ]; then
       /bin/launchctl asuser "$(/usr/bin/id -u ${user})" /usr/bin/sudo -u ${user} \
@@ -70,6 +71,5 @@ in
     onActivation.extraFlags = [ "--force" ];
     brews = map sel.brewName sel.brewTools;
     casks = map sel.brewName sel.caskTools;
-    masApps = lib.listToAttrs (map (t: lib.nameValuePair t.name (sel.masId t)) sel.masTools);
   };
 }
