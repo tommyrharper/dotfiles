@@ -59,6 +59,11 @@ in
     fi
     { /usr/bin/dscacheutil -flushcache && /usr/bin/killall -HUP mDNSResponder; } || true
   '';
+  # After nix-homebrew's prefix setup (mkBefore), before `brew bundle`.
+  system.activationScripts.homebrew.text = lib.mkOrder 600 ''
+    /usr/bin/sudo --user=${user} --set-home /opt/homebrew/bin/brew update --quiet \
+      || echo "WARNING: brew update failed, see above" >&2
+  '';
   nix-homebrew = {
     enable = true;
     inherit user;
@@ -67,7 +72,9 @@ in
   homebrew = {
     enable = true;
     onActivation.cleanup = "zap";  # remove anything not listed here
-    onActivation.autoUpdate = true;
+    # Updated by the activation script above instead: auto-update re-execs brew with a filtered PATH, so
+    # `brew bundle` stops finding `mas` and every masApps entry fails.
+    onActivation.autoUpdate = false;
     onActivation.extraFlags = [ "--force" ];
     brews = map sel.brewName sel.brewTools;
     casks = map sel.brewName sel.caskTools;
