@@ -18,6 +18,15 @@
     }
   },
   {
+    "name": "bitwarden",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Mac App Store",
+      "ubuntu": null
+    }
+  },
+  {
     "name": "btop",
     "scope": "basic",
     "updatePolicy": "stable",
@@ -78,6 +87,15 @@
     "via": {
       "macos": "Nix",
       "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "clipy",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
     }
   },
   {
@@ -438,6 +456,15 @@
     "via": {
       "macos": "Nix",
       "ubuntu": "Nix"
+    }
+  },
+  {
+    "name": "tailscale-app",
+    "scope": "personal",
+    "updatePolicy": "stable",
+    "via": {
+      "macos": "Homebrew cask",
+      "ubuntu": null
     }
   },
   {
