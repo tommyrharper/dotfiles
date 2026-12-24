@@ -208,7 +208,7 @@ Optional overrides:
 | `nativeInstallUvTool`     | Same idea, for a PyPI CLI installed with `uv tool install` |
 | `nativeInstallBinName`    | Launcher name the "already installed" skip-check looks for |
 | `openAtLogin`             | macOS app name (`/Applications/<name>.app`) added to Login Items on rebuild |
-| `masId`                   | Mac App Store app: never installed by a rebuild, install it from the App Store by hand |
+| `masId`                   | Mac App Store id; installs with `mas`. App Store apps not listed are uninstalled |
 
 Each `tools.nix` entry comments why it is wired as it is. If you don't use a tool, delete its entry; for `herdr`, also the `installHerdrAgentIntegrations` block in `home.nix`.
 

@@ -71,5 +71,6 @@ in
     onActivation.extraFlags = [ "--force" ];
     brews = map sel.brewName sel.brewTools;
     casks = map sel.brewName sel.caskTools;
+    masApps = lib.listToAttrs (map (t: lib.nameValuePair t.name (sel.masId t)) sel.masTools);
   };
 }
