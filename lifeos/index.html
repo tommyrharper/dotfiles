@@ -144,16 +144,19 @@ function draw() {
   (view === 'sheet' ? drawSheet : drawTools)();
 }
 
+const inUrl = () => location.hash === '#tools' ? 'tools' : 'sheet';
 for (const group of ['view', 'platform', 'scope']) $(group).onclick = (event) => {
   const button = event.target.closest('button');
   if (!button) return;
   for (const b of $(group).children) b.setAttribute('aria-pressed', b === button);
-  if (group === 'view') history.replaceState(null, '', button.dataset.v === 'tools' ? '#tools' : location.pathname);
+  if (group === 'view' && button.dataset.v !== inUrl()) history.pushState(null, '', button.dataset.v === 'tools' ? '#tools' : location.pathname);
   draw();
 };
 $('q').oninput = draw;
 document.querySelector('.clear').onclick = () => { $('q').value = ''; draw(); $('q').focus(); };
-if (location.hash === '#tools') $('view').children[1].click();
+const fromUrl = () => $('view').querySelector(`[data-v=${inUrl()}]`).click();
+addEventListener('popstate', fromUrl);
+fromUrl();
 const get = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(r.status); return r; });
 get('CHEATSHEET.md').then((r) => r.text()).then(renderSheet)
   .catch(() => { sheetFailed = true; $('sheet').textContent = 'Could not load the cheat sheet.'; }).then(draw);
