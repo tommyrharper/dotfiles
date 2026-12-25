@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
-# Discover and run all tests in tests/*.test.sh, report pass/fail summary.
+# Run all tests in tests/*.test.sh side by side, report pass/fail summary.
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
+cd "$ROOT" || exit 1
+
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+pids=()
+for test_file in tests/*.test.sh; do
+  bash "$test_file" > "$out/$(basename "$test_file")" 2>&1 &
+  pids+=($!)
+done
 
 passed=0
 failed=0
 skipped=0
 failed_tests=()
 
+i=0
 for test_file in tests/*.test.sh; do
-  [ -e "$test_file" ] || continue
-
   test_name=$(basename "$test_file")
-
-  # Capture both stdout and stderr, track exit code
-  output=$(bash "$test_file" 2>&1)
-  exit_code=$?
-
-  if [ $exit_code -ne 0 ]; then
+  if ! wait "${pids[i++]}"; then
     ((failed++))
     failed_tests+=("$test_name")
     echo "$test_name - FAIL"
-    # Show first error line for context
-    echo "$output" | grep "^not ok" | head -1 | sed 's/^/  /'
-  elif echo "$output" | grep -q "^ok - "; then
-    ((passed++))
-    echo "$test_name - PASS"
-  elif echo "$output" | grep -q "^skip: "; then
+    sed 's/^/  /' "$out/$test_name"
+  elif ! grep -q "^ok - " "$out/$test_name" && grep "^skip: " "$out/$test_name" > "$out/skip"; then
     ((skipped++))
     echo "$test_name - SKIP"
+    sed 's/^/  /' "$out/skip"
   else
     ((passed++))
     echo "$test_name - PASS"
@@ -44,5 +44,3 @@ if [ $failed -gt 0 ]; then
   echo "Failed tests: ${failed_tests[*]}"
   exit 1
 fi
-
-exit 0

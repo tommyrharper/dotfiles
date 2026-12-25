@@ -798,9 +798,9 @@ test_darwin_login_shell_untouched() {
   pass "bootstrap.sh's macOS branch leaves the login shell alone"
 }
 
-# Four at a time: each is mostly `nix eval`.
+# A core each: they are mostly `nix eval`.
 if [ $# -gt 0 ]; then
   "$1"
 else
-  declare -F | awk '$3 ~ /^test_/ { print $3 }' | xargs -P 4 -n 1 bash "${BASH_SOURCE[0]}"
+  declare -F | awk '$3 ~ /^test_/ { print $3 }' | xargs -P "$(nproc 2>/dev/null || echo 4)" -n 1 bash "${BASH_SOURCE[0]}"
 fi
