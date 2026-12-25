@@ -1,12 +1,11 @@
 # Every managed CLI tool and GUI app, for macOS and Ubuntu. Fields: README.md
 # ("Package metadata"); read by ./tool-selection.nix.
 [
-  # Fast-moving CLI agents wanted on every machine: Homebrew, not pinned nixpkgs.
-  # nativeInstallUrl installers run without a tty and edit no shell rc while
-  # ~/.local/bin is on PATH (home.nix's installNativeTools ensures it;
-  # CODEX_NON_INTERACTIVE=1 skips codex's prompts).
-  # nativeInstallBinName: the binary the installer makes, which installNativeTools
-  # checks to skip reinstalling on every rebuild.
+  # Fast-moving CLI agents: Homebrew, not pinned nixpkgs. nativeInstallUrl installers
+  # need no tty and edit no shell rc while ~/.local/bin is on PATH (home.nix's
+  # installNativeTools sees to both).
+  # nativeInstallBinName: the binary made, checked to skip reinstalling on every
+  # rebuild.
   { name = "claude-code"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; nativeInstallUrl = "https://claude.ai/install.sh"; nativeInstallBinName = "claude"; }
   { name = "codex"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; nativeInstallUrl = "https://chatgpt.com/codex/install.sh"; }
   { name = "cursor-agent"; scope = "basic"; platform = "all"; updatePolicy = "fast"; isCask = true; brewName = "cursor-cli"; nativeInstallUrl = "https://cursor.com/install"; nativeInstallBinName = "agent"; }
@@ -62,9 +61,8 @@
   # nixpkgs ships this under the "libusb1" attribute.
   { name = "libusb"; scope = "personal"; platform = "all"; updatePolicy = "stable"; nixName = "libusb1"; }
 
-  # Ubuntu-only build toolchain: nvim-treesitter (main) shells out to `cc`,
-  # `make`, and `pkg-config` to compile parsers from source. macOS already
-  # has these via Xcode Command Line Tools, so this stays Linux-only.
+  # nvim-treesitter compiles parsers with `cc`, `make` and `pkg-config`; macOS has them
+  # from Xcode's tools.
   { name = "gcc"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
   { name = "gnumake"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }
   { name = "pkg-config"; scope = "basic"; platform = "ubuntu"; updatePolicy = "stable"; }

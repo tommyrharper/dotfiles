@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# `fuck` must correct the previous command and cost nothing until called. thefuck's
-# binary only prints advice; the function `thefuck --alias` emits does it, loaded on
-# first call (~170ms otherwise).
+# `fuck` must correct the previous command, and load only on first call (~170ms
+# otherwise).
 set -u
 
 # shellcheck source=tests/lib.sh

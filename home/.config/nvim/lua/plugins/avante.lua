@@ -1,7 +1,6 @@
--- ACP providers ride each CLI's own login (`claude`, `codex login`), so the
--- Claude and ChatGPT subscriptions are billed, not API keys. Not
--- `auth_type = "max"`: that reuses Claude Code's OAuth client from a
--- third-party app. Adapters come from tools.nix. <leader>ap switches to codex.
+-- ACP providers use each CLI's own login, so the subscriptions are billed, not API
+-- keys. Not `auth_type = "max"`: that reuses Claude Code's OAuth client from a
+-- third-party app. Adapters come from tools.nix.
 return {
   {
     "yetone/avante.nvim",
@@ -10,10 +9,8 @@ return {
     opts = { provider = "claude-code" },
     keys = {
       { "<leader>at", "<cmd>Avante toggle<CR>", desc = "Toggle Avante" },
-      -- The ai.avante extra declares these without `mode`, so lazy.nvim only
-      -- creates the load trigger in normal mode and avante's own visual
-      -- mappings never exist until something else loads the plugin - asking
-      -- about a selection is the main reason to reach for it.
+      -- The ai.avante extra omits `mode`, so in visual mode these would not exist until
+      -- something else loads the plugin.
       { "<leader>aa", "<cmd>AvanteAsk<CR>", mode = { "n", "v" }, desc = "Ask Avante" },
       -- using `:` instead of `<cmd>` passes the visual range
       { "<leader>ae", ":AvanteEdit<CR>", mode = { "n", "v" }, desc = "Edit Avante" },

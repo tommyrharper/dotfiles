@@ -32,9 +32,8 @@ let
     && (t.platform == "macos" || t.updatePolicy == "fast")
     && hasHomebrew t;
 
-  # Decision 3c: fast-moving tools use a native installer wherever Homebrew
-  # doesn't own them: always on Ubuntu, and on macOS for a tool with no formula
-  # (hasHomebrew = false), which useHomebrew above excludes.
+  # Decision 3c: fast-moving tools use a native installer wherever Homebrew doesn't own them: always
+  # on Ubuntu, and on macOS for a tool with no formula (hasHomebrew = false).
   useNative = t:
     isForCurrentPlatform t
     && t.updatePolicy == "fast"
@@ -63,9 +62,6 @@ in
   masTools = lib.filter (t: useHomebrew t && isMasTool t) enabled;
   inherit nativeTools;
   loginApps = map openAtLogin (lib.filter (t: useHomebrew t && openAtLogin t != null) enabled);
-  # Of the useNative-selected tools, only the subset with a working,
-  # unattended installer actually wired up - see tools.nix's nativeInstallUrl
-  # comment for each tool's non-interactive install path and why it's safe
-  # to run unattended from home.activation.
+  # Those with an unattended installer wired up (tools.nix).
   nativeInstallTools = lib.filter (t: nativeInstallUrl t != null || nativeInstallNpmPackage t != null || nativeInstallUvTool t != null) nativeTools;
 }

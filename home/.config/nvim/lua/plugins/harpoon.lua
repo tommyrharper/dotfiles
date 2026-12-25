@@ -1,5 +1,5 @@
--- Project lists and one global list share a single data file, keyed by list name,
--- because settings.key() picks both the file and the index and takes no arguments.
+-- Project lists and the global list share one data file, keyed by list name:
+-- settings.key() picks both file and index, and takes no arguments.
 local function root()
   return vim.fs.root(0, ".git") or vim.uv.cwd()
 end

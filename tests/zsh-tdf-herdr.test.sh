@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # tdf must show pages inside a herdr pane and out. It trusts TERM_PROGRAM over the kitty
-# reply, so in herdr (inheriting WezTerm's) it sends iTerm2 images herdr drops; hiding
-# TERM_PROGRAM suffices, as herdr answers kitty.
+# reply, so in herdr it sends iTerm2 images herdr drops.
 set -u
 
 # shellcheck source=tests/lib.sh

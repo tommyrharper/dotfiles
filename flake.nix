@@ -16,17 +16,16 @@
 
   outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs }:
     let
-      # DOTFILES_USER from the gitignored .env, exported by bootstrap.sh and
-      # rebuild.sh with --impure (AGENTS.md). The fallback is only for pure
-      # evaluation, and no real user, so a forgotten --impure is loud.
+      # From the gitignored .env, exported by bootstrap.sh and rebuild.sh with --impure
+      # (AGENTS.md). The fallback is for pure evaluation, and no real user, so a
+      # forgotten --impure is loud.
       envUser = builtins.getEnv "DOTFILES_USER";
       user = if envUser != "" then envUser else "dotfiles-user-not-set";
       # rebuild.sh and bootstrap.sh read this back, so a rename is only here
       hostLabel = "mac";
-      # Every target is built once per setup profile and BLOCKCHAIN_DEV value,
-      # told apart by the output name's suffix. usePersonalSetup adds personal
-      # apps and full TeX Live. The machine's choice is in the gitignored .env,
-      # which setup-env.sh turns into the suffix (README.md, "Setup profile").
+      # Every target is built per setup profile and BLOCKCHAIN_DEV value, named by
+      # suffix. setup-env.sh turns the machine's .env into that suffix (README.md,
+      # "Setup profile").
       profiles = [
         { suffix = ""; usePersonalSetup = true; }
         { suffix = "-basic"; usePersonalSetup = false; }

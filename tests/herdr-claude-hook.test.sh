@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# `herdr integration install claude` adds a hook with this machine's absolute home to
-# the shared, public settings.json. herdr-claude-hooks.jq (run by home.nix) must fold
-# them into one $HOME entry.
+# `herdr integration install claude` adds a hook with this machine's home to the shared
+# settings.json; herdr-claude-hooks.jq must fold them into one $HOME entry.
 set -u
 
 # shellcheck source=tests/lib.sh

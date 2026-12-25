@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Takes a fresh Mac or Ubuntu 22.04 LTS box from nothing to a built config.
-# Run this once. After it finishes, use ./rebuild.sh for every later change.
+# Builds a fresh Mac or Ubuntu 22.04 LTS box, once. Use ./rebuild.sh for every later
+# change.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -51,9 +51,8 @@ ln -sfn "$DIR" ~/.dotfiles
 
 if [ "$PLATFORM" = darwin ]; then
   echo "==> Step 3: trust this repo for root"
-  # darwin-rebuild runs as root, and libgit2 opens a repo another user owns
-  # only if allow-listed. -f /etc/gitconfig, not --system: a wrapped git's
-  # --system file can be in the nix store, not where Nix's libgit2 reads.
+  # libgit2, run as root, opens another user's repo only if allow-listed. Not --system:
+  # a wrapped git's can be in the nix store, where Nix's libgit2 does not read.
   sudo git config -f /etc/gitconfig --get-all safe.directory 2>/dev/null | grep -qx "$DIR" \
     || sudo git config -f /etc/gitconfig --add safe.directory "$DIR"
 
@@ -82,9 +81,8 @@ else
     switch --impure --flake ~/.dotfiles#"${DOTFILES_USER}@${LINUX_SYSTEM}${DOTFILES_FLAKE_SUFFIX}"
 
   echo "==> Step 4: make zsh the login shell"
-  # home.nix configures zsh only, so a bash login gets no SSH_AUTH_SOCK and
-  # every git pull asks for the passphrase (AGENTS.md). macOS logs into zsh.
-  # This and step 5 are the only steps here needing sudo.
+  # home.nix configures zsh only: a bash login gets no SSH_AUTH_SOCK, so every git pull
+  # asks for the passphrase. macOS logs into zsh.
   ZSH_BIN="$HOME/.nix-profile/bin/zsh"
   CURRENT_SHELL="$(getent passwd "$DOTFILES_USER" | cut -d: -f7)"
   if [ "$CURRENT_SHELL" = "$ZSH_BIN" ]; then

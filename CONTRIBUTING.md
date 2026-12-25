@@ -1,28 +1,10 @@
 # Contributing
 
-Thanks for taking an interest in these dotfiles.
-This repo is public so you can read it, learn from it, and fork it freely, but it is Kun's personal setup and does not accept pull requests or feature requests.
-If you want to adapt something, please fork the repo and make it yours.
-If you found a bug, please open a bug report issue instead of sending a patch.
-Only collaborators can open pull requests here, so the repo can stay personal and predictable.
+This is a personal setup, public to read, learn from and fork.
+Pull requests and feature requests are not accepted: only collaborators can open PRs.
 
-## Bugs
+Report bugs as a GitHub Issue with the bug report template:
 
-Bug reports are welcome through GitHub Issues only.
-Please use the bug report template and include:
-
-- What happened.
-- What you expected to happen.
-- Steps to reproduce the problem.
-- Your environment, including macOS, Linux, or WSL and any relevant Nix or home-manager generation details.
-
-## Feature Ideas
-
-Feature requests are not accepted in this repo.
-If an idea would make these dotfiles better for you, please fork the repo and shape it around your own setup.
-
-## Pull Requests
-
-Please do not open pull requests against this repo.
-GitHub only lets collaborators open them, so bug-fix PRs are not possible either.
-For bugs, open an issue with the bug report template so the problem can be understood in the context of this personal setup.
+- What happened, and what you expected.
+- Steps to reproduce it.
+- Your environment: macOS, Linux or WSL, and any relevant Nix or home-manager generation details.

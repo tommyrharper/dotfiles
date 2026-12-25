@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# gh must not see the agent vars, or it appends a `gh event listen` hint to pr
-# create/view output that agents re-read every turn and never use.
+# gh must not see the agent vars (why: home.nix).
 set -u
 
 # shellcheck source=tests/lib.sh
