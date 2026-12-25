@@ -72,12 +72,13 @@ code { background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-let tools = [];
+let tools = [], toolsNote = 'Loading…', sheetFailed = false;
 const picked = (group) => $(group).querySelector('[aria-pressed=true]').dataset.v;
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 function drawTools() {
   const platform = picked('platform'), scope = picked('scope'), q = $('q').value.trim().toLowerCase();
+  if (toolsNote) { $('tools').hidden = true; $('count').textContent = toolsNote; return; }
   const shown = tools.filter((t) => t.via[platform] && (!scope || t.scope === scope) && t.name.toLowerCase().includes(q));
   $('count').textContent = `${shown.length} of ${tools.filter((t) => t.via[platform]).length} tools`;
   $('rows').replaceChildren(...shown.map((t) => el('tr', {},
@@ -121,6 +122,7 @@ function renderSheet(md) {
 }
 
 function drawSheet() {
+  if (sheetFailed) { $('count').textContent = ''; return; }
   const q = $('q').value.trim().toLowerCase();
   let hits = 0;
   for (const section of $('sheet').children) {
@@ -152,10 +154,11 @@ for (const group of ['view', 'platform', 'scope']) $(group).onclick = (event) =>
 $('q').oninput = draw;
 document.querySelector('.clear').onclick = () => { $('q').value = ''; draw(); $('q').focus(); };
 if (location.hash === '#tools') $('view').children[1].click();
-fetch('CHEATSHEET.md').then((r) => r.text()).then((md) => { renderSheet(md); draw(); })
-  .catch(() => { $('sheet').textContent = 'Could not load the cheat sheet.'; });
-fetch('tools.json').then((r) => r.json()).then((list) => { tools = list; draw(); })
-  .catch(() => { $('count').textContent = 'Could not load the tool list.'; });
+const get = (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(r.status); return r; });
+get('CHEATSHEET.md').then((r) => r.text()).then(renderSheet)
+  .catch(() => { sheetFailed = true; $('sheet').textContent = 'Could not load the cheat sheet.'; }).then(draw);
+get('tools.json').then((r) => r.json()).then((list) => { tools = list; toolsNote = ''; })
+  .catch(() => { toolsNote = 'Could not load the tool list.'; }).then(draw);
 </script>
 </body>
 </html>
