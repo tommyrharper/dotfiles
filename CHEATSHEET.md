@@ -76,7 +76,7 @@ Autosuggestions (history ghost text) and syntax highlighting (valid commands tur
 | `gh` | GitHub CLI (PRs, issues, releases) |
 | `treehouse` | Git worktree / Jujutsu workspace pool manager |
 
-No `programs.git.aliases` are defined; `home.nix` sets only user name and email, and sends `https://github.com/` remotes over SSH.
+No `programs.git.aliases` are defined; `home.nix` sets user name and email, and sends `https://github.com/` remotes over SSH.
 
 ## Navigation and search
 
@@ -92,21 +92,17 @@ No `programs.git.aliases` are defined; `home.nix` sets only user name and email,
 
 ## CLI tools
 
-Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` in `home.nix`.
+The rest of what `tools.nix` / `tool-selection.nix` select, plus `home.packages` in `home.nix`.
 
 ### Everywhere (macOS and Linux)
 
 | Command | What it does |
 | --- | --- |
 | `nvim` | Neovim (also `$EDITOR`) |
-| `rg` / `fd` / `fzf` / `jq` | Search, find, fuzzy-pick, JSON |
-| `lazygit` | Git TUI |
 | `docker` / `docker compose` | Containers; rootless systemd user daemon on Linux, Colima on macOS |
 | `tree-sitter` | Treesitter CLI, needed by nvim-treesitter |
 | `btop` | Process / resource monitor |
 | `mosh` | Roaming SSH replacement |
-| `gh` | GitHub CLI |
-| `tree` | Directory tree |
 | `wget` | HTTP download |
 | `cmake` | Build system generator |
 | `uv` | Python project runner |
@@ -125,7 +121,6 @@ Everything selected by `tools.nix` / `tool-selection.nix`, plus `home.packages` 
 | `herdr` | Terminal multiplexer / agent herder |
 | `skills` | Skills CLI |
 | `gnhf` | gnhf CLI |
-| `treehouse` | Worktree pool manager |
 | `specify` | GitHub Spec Kit CLI (`specify init` scaffolds spec-driven projects) |
 | `ssh-mfa` | SSH to a password + TOTP host without prompting (README.md "SSH with MFA") |
 | `borgmatic` | Daily backups, see Rebuild and maintenance |

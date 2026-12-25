@@ -3,7 +3,7 @@
 
 -- Format on demand (<leader>cf), never on save: formatters rewrite the whole buffer, so
 -- a one-line edit becomes hundreds of lines of churn. <leader>uf
--- <leader>uF turn it on per buffer or globally.
+-- <leader>uF turn it on globally or per buffer.
 vim.g.autoformat = false
 
 -- LazyVim turns clipboard sync off over SSH, and herdr panes inherit SSH_CONNECTION.
