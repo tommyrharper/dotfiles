@@ -18,7 +18,7 @@ done
 [ -f "$config" ] || exit 0
 
 status=0
-while read -r domain nameserver _; do
+while read -r domain nameserver _ || [ -n "$domain" ]; do
   case "$domain" in "" | \#*) continue ;; esac
   if ! [[ "$domain" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] ||
     ! [[ "${nameserver:-}" =~ ^[0-9A-Fa-f:.]+$ ]]; then
