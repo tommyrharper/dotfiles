@@ -113,10 +113,11 @@ claude_installed_json() {
 }
 
 codex_plugin_installed() {
-  # codex plugin list has no --json; best-effort text match.
+  # No --json. Rows read "id  installed, enabled" or "id  not installed".
   local id="$1"
   command -v codex >/dev/null 2>&1 || return 1
-  codex plugin list 2>/dev/null | grep -F "$id" | grep -q "installed"
+  codex plugin list 2>/dev/null \
+    | awk -v id="$id" '$1 == id && $2 ~ /^installed/ { found = 1 } END { exit !found }'
 }
 
 # --- content hashing for refuse-to-overwrite -----------------------------
@@ -133,7 +134,8 @@ content_hash() {
   fi
   # ponytail: assumes no newlines in filenames; NUL-delimit find/sort/xargs if that
   # stops holding.
-  find "$dir" -type f | LC_ALL=C sort | xargs -I{} sha256sum "{}" 2>/dev/null \
+  # -L: the skills CLI links Claude's copy to the one in ~/.agents.
+  find -L "$dir" -type f | LC_ALL=C sort | xargs -I{} sha256sum "{}" 2>/dev/null \
     | sha256sum | cut -d' ' -f1
 }
 

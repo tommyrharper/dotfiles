@@ -230,4 +230,34 @@ assert_contains "$(cat "$CALL_LOG")" "plugin marketplace add acme/fixture-plugin
 assert_contains "$(cat "$CALL_LOG")" "plugin install fixture-plugin@acme" "sync should install the declared plugin id"
 pass "plugin sync installs a declared-but-missing plugin via the claude plugin CLI"
 
+# --- codex plugins: "not installed" is not installed -----------------------
+
+cat >"$FIXTURE_BIN/codex" <<'EOF'
+#!/usr/bin/env bash
+echo 'PLUGIN      STATUS              VERSION  PATH'
+echo 'here@acme   installed, enabled  1.0.0    /x'
+echo 'gone@acme   not installed                /y'
+EOF
+chmod +x "$FIXTURE_BIN/codex"
+for id in here gone; do
+  printf '[[capability]]\nname = "%s"\nkind = "plugin"\nsource = "acme/%s"\nid = "%s@acme"\ntargets = ["codex"]\n' "$id" "$id" "$id"
+done >"$TMP_ROOT/codex.toml"
+statuses=$(run_caps check --json --manifest "$TMP_ROOT/codex.toml" \
+  | jq -r '.[] | select(.target == "codex" and .kind == "plugin") | "\(.name)=\(.status)"')
+assert_contains "$statuses" "here=installed" "an installed codex plugin should be installed, got $statuses"
+assert_contains "$statuses" "gone=declared-but-missing" "a plugin codex lists as not installed is missing, got $statuses"
+pass "check tells codex's installed plugins from the ones it only offers"
+
+# --- a linked claude skill is hashed through the link ----------------------
+
+rm -rf "$FIXTURE_HOME/.claude/skills/fixture-skill"
+ln -s ../../.agents/skills/fixture-skill "$FIXTURE_HOME/.claude/skills/fixture-skill"
+run_caps sync --manifest "$FIXTURE_MANIFEST" --only skill --force >/dev/null 2>&1
+echo "edited again" >"$FIXTURE_HOME/.claude/skills/fixture-skill/local-change.md"
+: >"$CALL_LOG"
+out=$(run_caps sync --manifest "$FIXTURE_MANIFEST" --only skill 2>&1)
+assert_contains "$out" "target 'claude' has local modifications" "an edit behind claude's link should be detected"
+assert_not_contains "$(cat "$CALL_LOG")" "skills add" "sync must not overwrite a linked skill that was edited"
+pass "sync protects a claude skill that is a link"
+
 pass "agent-capabilities.sh check/sync behave correctly against fixtures"
