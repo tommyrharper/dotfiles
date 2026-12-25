@@ -27,7 +27,7 @@ Ubuntu gets the shared shell, CLI packages, prompt, git, and symlinked dotfiles.
 ## Prerequisites
 
 - Apple Silicon Mac by default. On Intel, set `nixpkgs.hostPlatform = "x86_64-darwin";` in `configuration.nix`.
-- Or Ubuntu 22.04 LTS, no desktop environment needed: see "Ubuntu setup" instead of the macOS steps below.
+- Or Ubuntu 22.04 LTS, no desktop needed: follow "Ubuntu setup" instead of the steps below.
 
 ## Fresh-machine setup
 
@@ -84,7 +84,7 @@ cp .env.example .env   # `basic` is the usual choice on a server
 
 As on macOS, but ending in `home-manager switch --flake ~/.dotfiles#<user>@<system>`. `<system>` is `x86_64-linux` or `aarch64-linux`, from `uname -m`; `basic` adds a `-basic` suffix.
 
-Two extra steps need `sudo`. Without it they warn and print the manual commands instead of failing the bootstrap.
+Two extra steps need `sudo`; without it they print the manual commands and the bootstrap carries on.
 
 - **Login shell.** This repo configures only zsh, so under `/bin/bash` none of it is sourced: no aliases, and no `SSH_AUTH_SOCK`, so every `git pull` re-prompts for your key passphrase. The step adds the Nix zsh to `/etc/shells` and refuses to switch if that zsh does not start, since a broken login shell locks you out of SSH. Open a new SSH session to pick it up.
 - **`uidmap`.** For rootless Docker, below.
@@ -99,13 +99,13 @@ No casks or GUI apps, and no `platform = "macos"` tools from `tools.nix`: `thefu
 
 Fast-moving `platform = "all"` tools come from native installers ("Package metadata"), run by `home.nix`'s `installNativeTools` unless already in `~/.local/bin`. It exports `~/.local/bin`, `CODEX_NON_INTERACTIVE=1` and `NPM_CONFIG_PREFIX=$HOME/.local`, so none prompts or rewrites a shell rc.
 
-`NPM_CONFIG_PREFIX` is *also* in `home.sessionVariables` (Linux only), so interactive shells do not use the read-only Nix store. Keep both in sync: the activation script never sources `hm-session-vars.sh`.
+`NPM_CONFIG_PREFIX` is *also* in `home.sessionVariables` (Linux only), as interactive shells would otherwise use the read-only Nix store. Keep both in sync: the activation script never sources `hm-session-vars.sh`.
 
 ## Make it yours
 
 Review these before you run `bootstrap.sh`:
 
-- **Username**: nothing to change, unless you build for an account other than the one you run it from: then set `DOTFILES_USER` in `.env`.
+- **Username**: set `DOTFILES_USER` in `.env` only to build for another account.
 - **Host label**: change the single `hostLabel = "mac";` line in `flake.nix`.
 - **CPU architecture**: on macOS set `hostPlatform` in `configuration.nix`; on Ubuntu the scripts map `uname -m` for you.
 
@@ -126,7 +126,7 @@ To switch profiles, edit `.env` and run `./rebuild.sh`. On macOS, `personal` -> 
 
 ### Username
 
-`DOTFILES_USER` is in the same `.env`. Blank means the login user (`id -un`); set it to build for a different account.
+A blank `DOTFILES_USER` means the login user (`id -un`).
 
 `flake.nix` reads it with `builtins.getEnv`, so `bootstrap.sh`/`rebuild.sh` export it and pass `--impure`. Without that flag (`nix flake check`, CI) it is the placeholder `dotfiles-user-not-set`, an obviously wrong home rather than the wrong person's account.
 
@@ -147,17 +147,7 @@ If you used the older `home/.ssh/config.private`, copy its entries across by han
 
 **Persistent ssh-agent (Linux only):** home-manager's `services.ssh-agent` outlives the SSH session through lingering, so with `AddKeysToAgent yes` you enter a passphrase once per boot. macOS has launchd and the Keychain.
 
-**Git identity:** deliberately not set, so git stops your first commit and asks for it. To manage it declaratively, add to `home.nix`:
-
-```nix
-programs.git = {
-  enable = true;
-  settings.user = {
-    name = "Your Name";
-    email = "you@example.com";
-  };
-};
-```
+**Git identity:** `programs.git` in `home.nix` holds my name and email. Put yours there, or your commits carry mine.
 
 ### Backups
 
@@ -209,7 +199,7 @@ Optional overrides:
 | `openAtLogin`             | macOS app name (`/Applications/<name>.app`) added to Login Items on rebuild |
 | `masId`                   | Mac App Store id; installs with `mas`. App Store apps not listed are uninstalled |
 
-Each `tools.nix` entry comments why it is wired as it is. If you don't use a tool, delete its entry; for `herdr`, also the `installHerdrAgentIntegrations` block in `home.nix`.
+If you don't use a tool, delete its `tools.nix` entry; for `herdr`, also the `installHerdrAgentIntegrations` block in `home.nix`.
 
 `tool-selection.nix` turns that table into selections for `configuration.nix` (macOS) and `home.nix` (both platforms). First, whether the tool exists on this machine:
 
@@ -241,9 +231,7 @@ Ubuntu:
   fast + ubuntu    -> native installer
 ```
 
-A native installer runs only for tools that set `nativeInstallUrl`, `nativeInstallNpmPackage`, or `nativeInstallUvTool`.
-
-`isCask` only picks `homebrew.casks` over `homebrew.brews`.
+A native installer runs only for tools that set `nativeInstallUrl`, `nativeInstallNpmPackage`, or `nativeInstallUvTool`. `isCask` only picks `homebrew.casks` over `homebrew.brews`.
 
 `configuration.nix` hardcodes `currentPlatform` as `"macos"`; each Ubuntu output derives it from `pkgs.stdenv.isDarwin`. The scope toggles, `usePersonalSetup` and `blockchainDev`, come from `.env`.
 
@@ -251,18 +239,18 @@ A native installer runs only for tools that set `nativeInstallUrl`, `nativeInsta
 
 - `flake.nix` - the entry point: `darwinConfigurations.mac` (nix-darwin, home-manager, nix-homebrew) and the Linux `homeConfigurations."<user>@<system>"` (standalone home-manager), each built once per setup profile and `BLOCKCHAIN_DEV` value.
 - `.env.example` / `setup-env.sh` - the per-machine setup profile and the suffix it maps to.
-- `configuration.nix` - macOS system-level config: system defaults, Homebrew, macOS package selection.
+- `configuration.nix` - macOS system defaults, Homebrew and package selection.
 - `tools.nix` - the per-tool metadata table.
-- `tool-selection.nix` - the shared predicates that turn `tools.nix` into concrete installers for one `currentPlatform`.
-- `home.nix` - user-level config for both platforms: shell, packages, prompt, symlinks. Platform-specific bits branch on `pkgs.stdenv.isDarwin`.
+- `tool-selection.nix` - turns `tools.nix` into installers for one `currentPlatform`.
+- `home.nix` - user-level config for both platforms: shell, packages, prompt, symlinks.
 - `rebuild.sh` - re-applies the config after the first switch.
 - `home/` - the config files that get symlinked into place.
 - `agent-capabilities.toml` / `agent-capabilities.sh` - declares and syncs agent skills and plugins.
 
 ## How the symlinks work
 
-`home.nix` uses `mkOutOfStoreSymlink` to point paths like `~/.config/nvim` straight at the files under `home/`, so editing them there edits your live config.
-Run `./rebuild.sh` only when you change something that isn't a symlinked file, like a package list or a system default.
+`home.nix` uses `mkOutOfStoreSymlink` to point paths like `~/.config/nvim` straight at the files under `home/`, so edits there are live.
+Run `./rebuild.sh` only for anything else, like a package list or a system default.
 
 ## Agent capabilities (skills, plugins)
 
@@ -284,7 +272,7 @@ Manifest fields: `name`, `kind`, `source`, `targets` (subset of `codex`/`claude`
 
 `check` reports, per target and kind: installed, declared-but-missing, installed-but-undeclared, stale lock entries, and manual-action-required. `sync` is safe to rerun: without `--force` it reports, never overwrites, a directory it did not sync or whose content changed since.
 
-To add a skill or plugin, add a `[[capability]]` entry and run `./agent-capabilities.sh sync`. On a new machine, run it after `./rebuild.sh`.
+To add one, add a `[[capability]]` entry and run `sync`. On a new machine, run `sync` after `./rebuild.sh`.
 
 ## Notes
 
@@ -294,11 +282,11 @@ Languages are LazyVim extras, listed in `home/.config/nvim/lazyvim.json` and tog
 
 Some of `tools.nix` is there for mason. It builds `nil`, the Nix server, from source with `cargo`, hence the Rust toolchain. It never installs `statix`, the Nix linter, or `rust-analyzer`. Ubuntu also gets Nix's `python3`, because mason needs a venv for PyPI packages and Ubuntu's system interpreter ships without `ensurepip`; on macOS it would shadow the working one from the Xcode Command Line Tools.
 
-Formatting is on demand (`<leader>cf`), never on save: `vim.g.autoformat = false` in `lua/config/options.lua`. LazyVim's default would rewrite `home.nix` and every `.lua` file here on their first edit. `<leader>uf` and `<leader>uF` toggle it per buffer or globally.
+Formatting is on demand (`<leader>cf`), never on save: `vim.g.autoformat = false` in `lua/config/options.lua`. LazyVim's default would rewrite `home.nix` and every `.lua` file here on their first edit. `<leader>uf` and `<leader>uF` toggle it globally or per buffer.
 
-Linting stays automatic for nix, dockerfile and fish. `lua/plugins/lint.lua` turns it off for Markdown, since `markdownlint-cli2` mostly argues about list indentation; `<leader>cL` runs it on request.
+Linting is automatic for nix, dockerfile and fish, but off for Markdown (`lua/plugins/lint.lua`), where `markdownlint-cli2` mostly argues about list indentation; `<leader>cL` runs it.
 
-AI chat is LazyVim's `ai.avante` extra (`<leader>a`), defaulting to the `claude-code` ACP provider; `<leader>ap` switches to `codex`. Both use ACP adapters (`claude-agent-acp`, `codex-acp` in `tools.nix`) on the `claude` and `codex` CLI logins, so your subscriptions, not API keys. Log in to each CLI once first.
+AI chat is LazyVim's `ai.avante` extra (`<leader>a`), defaulting to the `claude-code` ACP provider; `<leader>ap` switches to `codex`. Both use ACP adapters (`claude-agent-acp`, `codex-acp` in `tools.nix`) on the `claude` and `codex` CLI logins, not API keys: log in to each CLI once first.
 
 The colorscheme is `rose-pine-moon`, matching `wezterm.lua`, transparent so the terminal's background shows through. `<leader>uC` previews others live.
 
