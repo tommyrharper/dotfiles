@@ -38,6 +38,10 @@ bash "$ROOT/split-dns.sh" "$config" "$dir" 2>/dev/null && fail "bad lines did no
 [ "$(cat "$dir/foreign.example")" = "nameserver 1.1.1.1" ] || fail "foreign resolver file was overwritten"
 [ -e "$dir/ok.example.io" ] && fail "invalid nameserver was written"
 
+printf 'a.example.io 100.64.0.1\nb.example.io 100.64.0.2' >"$config"
+bash "$ROOT/split-dns.sh" "$config" "$dir" || fail "config without a final newline exited non-zero"
+[ -e "$dir/b.example.io" ] || fail "last line without a newline was dropped"
+
 rm "$config"
 bash "$ROOT/split-dns.sh" "$config" "$dir" || fail "missing config exited non-zero"
 [ -e "$dir/b.example.io" ] && fail "managed files not removed when config is missing"
