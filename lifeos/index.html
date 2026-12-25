@@ -89,12 +89,13 @@ function drawTools() {
 
 // The markdown CHEATSHEET.md uses: headings, pipe tables, paragraphs, code, bold, italic, links.
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const inline = (s) => s.split(/``\s?(.+?)\s?``|`([^`]+)`/).map((part, i) => {
-  if (part === undefined) return '';
-  if (i % 3) return `<code>${esc(part)}</code>`;
-  return esc(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-}).join('');
+const inline = (s) => {
+  const code = [];  // set aside so bold can span it: **Leader is `x`**
+  return esc(s.replace(/``\s?(.+?)\s?``|`([^`]+)`/g, (_, a, b) => `\0${code.push(a ?? b) - 1}\0`))
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\0(\d+)\0/g, (_, i) => `<code>${esc(code[i])}</code>`);
+};
 const cells = (line, tag) => line.trim().slice(1, -1).split(/(?<!\\)\|/)
   .map((c) => `<${tag}>${inline(c.trim().replaceAll('\\|', '|'))}</${tag}>`).join('');
 
