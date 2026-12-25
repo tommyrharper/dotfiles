@@ -28,9 +28,8 @@ pass() {
 
 # --- self-cleaning temp root -------------------------------------------------
 
-# Callers run tmproot in a command substitution, whose subshell would lose an array
-# entry and fire an EXIT trap at once. So the trap is armed here, and the directories
-# are listed in a file.
+# Callers run tmproot in a subshell, which would lose an array entry and fire an EXIT
+# trap at once: so the trap is armed here and the directories listed in a file.
 DOTFILES_TEST_CLEANUP_LIST=$(mktemp "${TMPDIR:-/tmp}/dotfiles-test-cleanup.XXXXXX")
 
 dotfiles_test_cleanup() {

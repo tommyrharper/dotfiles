@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# ssh-mfa HOST [cmd...]: run cmd (or a shell) on HOST over its shared
-# ControlMaster connection, opening it unattended if it is down.
-# ssh-mfa --exec HOST prog...: run a local prog (e.g. herdr --remote HOST)
-# whose own ssh logins to HOST are answered unattended.
-# Login prompts are answered from ~/.config/ssh-mfa/<ssh user>/{password,totp}
-# by this same script, rerun as SSH_ASKPASS.
+# ssh-mfa HOST [cmd...]: run cmd (or a shell) on HOST over its shared ControlMaster
+# connection, opened unattended if down.
+# ssh-mfa --exec HOST prog...: run a local prog (e.g. herdr --remote HOST), answering
+# its ssh logins to HOST.
+# Prompts are answered from ~/.config/ssh-mfa/<ssh user>/{password,totp} by this script,
+# rerun as SSH_ASKPASS.
 set -euo pipefail
 
 if [[ -n ${SSH_MFA_CREDS:-} ]]; then
   shopt -s nocasematch
   case "${1:-}" in
     *code*|*totp*|*verification*)
-      # Servers reject a code reused within its 30s step, and repeated
-      # rejections can get the client IP blocked, so wait for a fresh step.
+      # Servers reject a code reused within its 30s step, and may block the IP after
+      # repeats, so wait for a fresh one.
       # ponytail: no lock, two logins racing in the same step can still collide.
       last=$(cat "$SSH_MFA_CREDS/.last-step" 2>/dev/null || echo 0)
       now=$(date +%s)

@@ -1,6 +1,4 @@
--- wezterm.lua is rose-pine-moon too, and transparency lets its background and
--- opacity show through instead of nvim painting over them. LazyVim ships only
--- tokyonight and catppuccin, so this is a plain plugin spec.
+-- Matches wezterm.lua; transparency lets its background and opacity show through.
 return {
   {
     "rose-pine/neovim",

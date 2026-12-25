@@ -1,7 +1,5 @@
-# herdr runtime artifacts (regenerated at runtime; never commit). ~/.config/herdr
-# is an out-of-store symlink into this repo (home.nix), so herdr writes its logs,
-# sockets, and session state straight into the working tree - including per-session
-# subdirectories under sessions/. config.toml is the only file we own here.
+# ~/.config/herdr links into this repo, so herdr writes its logs, sockets and sessions
+# here. Only config.toml is ours.
 home/.config/herdr/*
 !home/.config/herdr/config.toml
 

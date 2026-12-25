@@ -6,8 +6,8 @@
 #   dotfiles_require_setup_env "$DIR"   # sets DOTFILES_SETUP, BLOCKCHAIN_DEV,
 #                                       # DOTFILES_FLAKE_SUFFIX, DOTFILES_USER
 
-# Fails, touching nothing, unless $1/.env names a valid setup. Callers gate on it first:
-# a machine built as the wrong profile is worse than one that refuses to start.
+# Fails, touching nothing, unless $1/.env names a valid setup: refusing beats building
+# the wrong profile.
 dotfiles_require_setup_env() {
   local dir="$1" env_file value blockchain username
 

@@ -2,8 +2,7 @@
 
 Watch the walkthrough: https://youtu.be/5N-okeDdIuI
 
-My personal Mac setup, managed with nix-darwin and home-manager.
-One repo, one command, and a fresh Mac ends up configured the same way every time.
+My personal Mac setup, managed with nix-darwin and home-manager: one command configures a fresh Mac.
 Bare Ubuntu 22.04 LTS is supported too, through standalone home-manager.
 
 ## Contributing / Using This Repo
@@ -42,7 +41,7 @@ cp .env.example .env
 ./bootstrap.sh
 ```
 
-`bootstrap.sh` refuses to run without a valid profile, installs Determinate Nix, symlinks the repo to `~/.dotfiles` (the build resolves config files through that path), marks the repo safe for root (`darwin-rebuild` runs under `sudo`, so root evaluates the flake), then runs the first `darwin-rebuild switch`.
+`bootstrap.sh` installs Determinate Nix, symlinks the repo to `~/.dotfiles` (the build resolves config files through that path), marks it safe for root (which evaluates the flake), then runs the first `darwin-rebuild switch`.
 
 ### Validate without applying
 
@@ -92,15 +91,15 @@ Two extra steps need `sudo`. Without it they warn and print the manual commands 
 
 ### Rootless Docker
 
-`home.nix` runs Docker as a rootless `systemd --user` service (`systemctl --user status docker`) with `DOCKER_HOST` set to `unix:///run/user/$(id -u)/docker.sock`. `pkgs.docker` ships all it needs except setuid `/usr/bin/newuidmap`, which a Nix store binary can never be. Hence the `uidmap` apt package; without it the unit dies with `newuidmap: executable file not found in $PATH`. `enable-linger` keeps the daemon up between SSH sessions. macOS uses Colima instead.
+`home.nix` runs Docker as a rootless `systemd --user` service (`systemctl --user status docker`) with `DOCKER_HOST` set to `unix:///run/user/$(id -u)/docker.sock`. Nix cannot ship setuid `/usr/bin/newuidmap`, hence the `uidmap` apt package; without it the unit dies with `newuidmap: executable file not found in $PATH`. Lingering keeps the daemon up between SSH sessions. macOS uses Colima instead.
 
 ### What Ubuntu does not get
 
 No casks or GUI apps, and no `platform = "macos"` tools from `tools.nix`: `thefuck`, `echidna`, `solc-select`, `tenderly`, `postgresql`, `libpq`, `colima`, `zola`.
 
-Fast-moving `platform = "all"` tools have no Nix path here: `home.nix`'s `installNativeTools` activation script installs each from its `nativeInstallUrl`, `nativeInstallNpmPackage` or `nativeInstallUvTool`, skipping any already in `~/.local/bin` (looked up by `nativeInstallBinName` where the launcher name differs). It exports `~/.local/bin`, `CODEX_NON_INTERACTIVE=1` and `NPM_CONFIG_PREFIX=$HOME/.local`, so no installer prompts or rewrites a shell rc.
+Fast-moving `platform = "all"` tools come from native installers ("Package metadata"), run by `home.nix`'s `installNativeTools` unless already in `~/.local/bin`. It exports `~/.local/bin`, `CODEX_NON_INTERACTIVE=1` and `NPM_CONFIG_PREFIX=$HOME/.local`, so none prompts or rewrites a shell rc.
 
-`NPM_CONFIG_PREFIX` is *also* in `home.sessionVariables` (Linux only), so interactive shells resolve `npm root -g` to `~/.local/lib/node_modules`, not the read-only Nix store. Keep both in sync: the activation script never sources `hm-session-vars.sh`. `pkgs.nodejs` is in `home.packages` on Linux because the npm launchers need `node` at runtime.
+`NPM_CONFIG_PREFIX` is *also* in `home.sessionVariables` (Linux only), so interactive shells do not use the read-only Nix store. Keep both in sync: the activation script never sources `hm-session-vars.sh`.
 
 ## Make it yours
 
@@ -121,7 +120,7 @@ Review these before you run `bootstrap.sh`:
 
 `.env` is gitignored: a committed one would push the choice onto every machine.
 
-Nix evaluates the repo as a git tree and never sees an untracked file, so each profile is a flake output: `flake.nix` builds every combination (`mac`, `mac-basic`, `mac-blockchain`, `mac-basic-blockchain`, and the same suffixes on `<user>@<system>`), and `setup-env.sh` turns `.env` into the suffix or refuses. `tests/setup-env.test.sh` covers the refusals and that every suffix names a real output.
+Nix never sees an untracked file, so each profile is a flake output: `flake.nix` builds every combination (`mac`, `mac-basic`, `mac-blockchain`, `mac-basic-blockchain`, and the same suffixes on `<user>@<system>`), and `setup-env.sh` turns `.env` into the suffix or refuses.
 
 To switch profiles, edit `.env` and run `./rebuild.sh`. On macOS, `personal` -> `basic` uninstalls the personal casks (see "Homebrew cleanup").
 
@@ -129,7 +128,7 @@ To switch profiles, edit `.env` and run `./rebuild.sh`. On macOS, `personal` -> 
 
 `DOTFILES_USER` is in the same `.env`. Blank means the login user (`id -un`); set it to build for a different account.
 
-There cannot be an output per username, so `flake.nix` reads `builtins.getEnv "DOTFILES_USER"`, and `bootstrap.sh`/`rebuild.sh` export it and pass `--impure`. Without `--impure` (`nix flake check`, CI) it is the placeholder `dotfiles-user-not-set`, so a switch that forgot the flag builds an obviously wrong home rather than the wrong person's account.
+`flake.nix` reads it with `builtins.getEnv`, so `bootstrap.sh`/`rebuild.sh` export it and pass `--impure`. Without that flag (`nix flake check`, CI) it is the placeholder `dotfiles-user-not-set`, an obviously wrong home rather than the wrong person's account.
 
 ### Local and private files
 
@@ -146,7 +145,7 @@ If you used the older `home/.ssh/config.private`, copy its entries across by han
 
 **SSH with MFA:** `ssh-mfa HOST [cmd...]` runs a command (or opens a shell) on a password + TOTP host without prompting, logging in with `~/.config/ssh-mfa/<ssh user>/password` and `totp` (the base32 TOTP secret) if the shared connection is down. Keep both files `chmod 600` and outside this repo. The host needs `ControlMaster`/`ControlPath` in `dotfiles.config.private` (see the example), and one `ssh HOST` by hand first to accept its host key. For a program that opens its own ssh connections, such as `herdr --remote`, use `ssh-mfa --exec HOST prog...`.
 
-**Persistent ssh-agent (Linux only):** home-manager's `services.ssh-agent` is a `systemd --user` unit that sets `SSH_AUTH_SOCK` only in shells home-manager manages, which is why `bootstrap.sh` changes your login shell. Lingering keeps the agent and its keys alive after the SSH session closes, so with `AddKeysToAgent yes` you enter a passphrase once per boot. macOS has launchd and the Keychain.
+**Persistent ssh-agent (Linux only):** home-manager's `services.ssh-agent` outlives the SSH session through lingering, so with `AddKeysToAgent yes` you enter a passphrase once per boot. macOS has launchd and the Keychain.
 
 **Git identity:** deliberately not set, so git stops your first commit and asks for it. To manage it declaratively, add to `home.nix`:
 
@@ -242,9 +241,9 @@ Ubuntu:
   fast + ubuntu    -> native installer
 ```
 
-A native installer only actually runs for tools that set `nativeInstallUrl`, `nativeInstallNpmPackage`, or `nativeInstallUvTool`.
+A native installer runs only for tools that set `nativeInstallUrl`, `nativeInstallNpmPackage`, or `nativeInstallUvTool`.
 
-Installer selection depends on `currentPlatform`, never on a tool's fields alone, except that `hasHomebrew = false` sends a tool with no formula to the native installer on macOS too. `isCask` only picks `homebrew.casks` over `homebrew.brews`.
+`isCask` only picks `homebrew.casks` over `homebrew.brews`.
 
 `configuration.nix` hardcodes `currentPlatform` as `"macos"`; each Ubuntu output derives it from `pkgs.stdenv.isDarwin`. The scope toggles, `usePersonalSetup` and `blockchainDev`, come from `.env`.
 
@@ -295,7 +294,7 @@ Languages are LazyVim extras, listed in `home/.config/nvim/lazyvim.json` and tog
 
 Some of `tools.nix` is there for mason. It builds `nil`, the Nix server, from source with `cargo`, hence the Rust toolchain. It never installs `statix`, the Nix linter, or `rust-analyzer`. Ubuntu also gets Nix's `python3`, because mason needs a venv for PyPI packages and Ubuntu's system interpreter ships without `ensurepip`; on macOS it would shadow the working one from the Xcode Command Line Tools.
 
-Formatting is on demand (`<leader>cf`), never on save: `vim.g.autoformat = false` in `lua/config/options.lua`. With LazyVim's default, a one-character edit to `home.nix` or any `.lua` file here would come back rewritten by `nixfmt` or `stylua`. `<leader>uf` and `<leader>uF` toggle it per buffer or globally. `tests/nvim-conform.test.sh` guards this.
+Formatting is on demand (`<leader>cf`), never on save: `vim.g.autoformat = false` in `lua/config/options.lua`. LazyVim's default would rewrite `home.nix` and every `.lua` file here on their first edit. `<leader>uf` and `<leader>uF` toggle it per buffer or globally.
 
 Linting stays automatic for nix, dockerfile and fish. `lua/plugins/lint.lua` turns it off for Markdown, since `markdownlint-cli2` mostly argues about list indentation; `<leader>cL` runs it on request.
 

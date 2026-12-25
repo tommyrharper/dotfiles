@@ -136,8 +136,8 @@ in
         fuck() { unfunction fuck; eval "$(thefuck --alias)"; fuck "$@"; }
       fi
 
-      # Seeing an agent (these vars), gh appends a ~800-byte `gh event listen` hint to
-      # pr create/view and `gh api .../pulls/N`, which agents here never use but re-read every turn.
+      # When it sees an agent (these vars), gh appends a ~800-byte `gh event listen`
+      # hint agents here never use.
       gh() { AI_AGENT= CLAUDECODE= command gh "$@"; }
 
       # In herdr, tdf sees the inherited TERM_PROGRAM=WezTerm and sends iTerm2
@@ -268,10 +268,9 @@ in
       ''
   );
 
-  # herdr has no declarative integration config, so each rebuild runs the idempotent
-  # `herdr integration install` (PATH-added; after installNativeTools). The claude hook
-  # lands in tracked settings.json with this machine's home; herdr-claude-hooks.jq
-  # rewrites it to $HOME and dedupes.
+  # herdr has no declarative integration config. Its claude hook lands in tracked
+  # settings.json with this machine's home; herdr-claude-hooks.jq rewrites it to $HOME
+  # and dedupes.
   home.activation.installHerdrAgentIntegrations = lib.hm.dag.entryAfter [ "writeBoundary" "installNativeTools" ] ''
     export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
     if command -v herdr >/dev/null 2>&1; then
@@ -294,9 +293,8 @@ in
     fi
   '';
 
-  # Linux-only rootless Docker. Nix can't supply setuid newuidmap, so bootstrap.sh
-  # apt-installs `uidmap` (AGENTS.md); without it the unit dies at start. Linger
-  # keeps it alive between SSH sessions. macOS uses Colima.
+  # Nix can't supply setuid newuidmap: bootstrap.sh apt-installs `uidmap` (AGENTS.md),
+  # or the unit dies at start. Linger keeps it alive between SSH sessions.
   systemd.user.services.docker = lib.mkIf (!isDarwin) {
     Unit.Description = "Rootless Docker daemon";
     Service = {

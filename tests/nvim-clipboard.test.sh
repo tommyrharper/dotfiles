@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Over SSH LazyVim disables clipboard sync; options.lua swaps in a copy-only OSC 52
-# provider. A yank must land in "+, and reading "+ return at once: herdr never answers
-# OSC 52 reads, and which-key's `"` preview would hang.
+# Over SSH a yank must land in "+, and reading "+ return at once (why:
+# config/options.lua).
 set -u
 # shellcheck source=tests/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

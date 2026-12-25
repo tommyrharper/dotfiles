@@ -30,8 +30,8 @@ lookup() {
   HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic "bindkey '$1'" 2>/dev/null
 }
 
-# `main` is viins on a bare box but emacs on macOS (/etc/zshrc runs `bindkey -e`), so
-# check whatever it is. On emacs only the CSI pair comes from this config.
+# `main` is viins on a bare box but emacs on macOS (/etc/zshrc). On emacs only the CSI
+# pair comes from this config.
 keymap=$(HOME="$TEST_HOME" ZDOTDIR="$ZDOTDIR" EDITOR=nvim zsh -ic 'bindkey -lL main' 2>/dev/null)
 [ -n "$keymap" ] \
   || fail "could not read the main keymap; zsh did not start with this config, so nothing below is being tested"

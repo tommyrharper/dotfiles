@@ -50,11 +50,9 @@ config.keys = {
       pane:move_to_new_window()
     end),
   },
-  -- Undo break-pane: merge this pane into the first other window as a new tab.
-  -- No Lua API for cross-window pane moves, so shell out to the wezterm CLI;
-  -- absolute path because the GUI app's PATH may not include it. Must be
-  -- background_child_process, not os.execute: a blocking call here deadlocks
-  -- wezterm (the CLI waits on the same GUI thread the callback is holding).
+  -- Undo break-pane: merge this pane into the first other window as a new tab. Only the
+  -- CLI moves panes across windows; the GUI's PATH may lack it. Not os.execute:
+  -- blocking deadlocks, as the CLI waits on this GUI thread.
   {
     key = "m",
     mods = "LEADER",
@@ -87,9 +85,8 @@ config.keys = {
       end),
     }),
   },
-  -- Leader+o: QuickSelect restricted to URLs, then open the picked one in the
-  -- default browser. Ctrl+Shift+Space (wezterm's built-in QuickSelect) is left
-  -- alone and still just copies the hinted text to the clipboard.
+  -- Leader+o: QuickSelect a URL and open it. Ctrl+Shift+Space, the built-in, still
+  -- copies.
   {
     key = "o",
     mods = "LEADER",
@@ -106,20 +103,18 @@ config.keys = {
   },
   -- AI-fill the Zsh input buffer: sends Ctrl-G, bound in home.nix to ai-fill-buffer.
   { key = "g", mods = "LEADER", action = wezterm.action.SendKey({ key = "g", mods = "CTRL" }) },
-  -- Cmd+hjkl sends raw arrow keys, for Vim-style nav in TUI grids (e.g. Claude
-  -- agents view). Cmd rather than Option because macOS never delivers Cmd to
-  -- terminal programs, so this cannot shadow a Neovim mapping - Option did,
-  -- eating LazyVim's Alt+j/Alt+k move-line. The cost is wezterm's own Cmd+h
-  -- (hide app) and Cmd+k (clear scrollback), which these override.
+  -- Cmd+hjkl sends arrow keys, for TUI grids (e.g. Claude agents view). Not Option,
+  -- which would shadow Neovim's Alt+j/Alt+k; macOS never sends Cmd to terminal
+  -- programs. Overrides wezterm's Cmd+h (hide) and Cmd+k (clear scrollback).
   { key = "h", mods = "CMD", action = act.SendString("\x1b[D") },
   { key = "j", mods = "CMD", action = act.SendString("\x1b[B") },
   { key = "k", mods = "CMD", action = act.SendString("\x1b[A") },
   { key = "l", mods = "CMD", action = act.SendString("\x1b[C") },
   -- Clear the shell input line without copying it to the kill ring (widget in home.nix).
   { key = "K", mods = "CTRL|SHIFT", action = act.SendString("\x1b[107;6u") },
-  -- Option+Left/Right send Esc-b / Esc-f, the readline word-nav sequences.
-  -- Without this macOS Option composes a character instead, which Herdr
-  -- misreads as a prompt-indicator toggle and leaves the terminal wedged.
+  -- Option+Left/Right send Esc-b
+  -- Esc-f (readline word-nav). Otherwise macOS composes a character, which Herdr
+  -- misreads and leaves the terminal wedged.
   { key = "LeftArrow", mods = "OPT", action = act.SendString("\x1bb") },
   { key = "RightArrow", mods = "OPT", action = act.SendString("\x1bf") },
 }
