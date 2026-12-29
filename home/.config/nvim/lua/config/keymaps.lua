@@ -18,3 +18,21 @@ Snacks.toggle({
     vim.b.completion = state
   end,
 }):map("<leader>uk")
+
+-- zq: the word under the cursor (e.g. just fixed with z=) becomes an Anki spelling card, via ~/ankimcp/spell.py on hetzner.
+vim.keymap.set("n", "zq", function()
+  local word = vim.fn.expand("<cword>")
+  if vim.fn.spellbadword(word:lower())[1] == "" then
+    word = word:lower() -- "Separate" at a sentence start, but keeps "Cambridge"
+  end
+  if not word:match("^%a[%a'-]*$") then
+    return vim.notify("Not a word: " .. word, vim.log.levels.WARN)
+  end
+  vim.notify("Anki: adding " .. word)
+  vim.system({ "ssh", "hetzner", "python3", "ankimcp/spell.py", word }, { text = true }, function(r)
+    vim.schedule(function()
+      local out = vim.trim(r.code == 0 and r.stdout or r.stderr)
+      vim.notify("Anki: " .. out, r.code == 0 and vim.log.levels.INFO or vim.log.levels.ERROR)
+    end)
+  end)
+end, { desc = "Spelling card to Anki" })
