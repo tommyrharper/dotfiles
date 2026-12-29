@@ -393,7 +393,7 @@ in
         before = "action";
         when = [ "create" ];
         run = [ "${pkgs.writeShellScript "mark-finished-runs" ''
-          for dir in "$HOME"/ri-reproducibility/results/nested-sampling/*/evaluations; do
+          for dir in "$HOME"/projects/ri-reproducibility/results/nested-sampling/*/evaluations; do
             [ -d "$dir" ] || continue
             summary="''${dir%/*}/summary.json" mark="$dir/.nobackup"
             if [ ! -e "$summary" ]; then
