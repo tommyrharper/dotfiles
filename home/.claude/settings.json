@@ -56,5 +56,6 @@
   "theme": "auto",
   "verbose": false,
   "agentPushNotifEnabled": true,
-  "remoteControlAtStartup": true
+  "remoteControlAtStartup": true,
+  "crossSessionInbound": "accept"
 }
