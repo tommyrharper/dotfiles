@@ -208,7 +208,7 @@ in
     enable = true;
     settings.user = {
       name = "tommyrharper";
-      email = "thomasrobertharper@gmail.com";
+      email = "60899256+tommyrharper@users.noreply.github.com";
     };
     # HTTPS remotes go through the keychain helper inside the Nix store git, whose path
     # changes on every git update, so macOS keeps re-asking for the keychain password.
