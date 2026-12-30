@@ -331,7 +331,7 @@ in
     enable = true;
     settings.user = {
       name = "tommyrharper";
-      email = "thomasrobertharper@gmail.com";
+      email = "60899256+tommyrharper@users.noreply.github.com";
     };
   };
 
