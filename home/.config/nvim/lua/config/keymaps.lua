@@ -19,11 +19,11 @@ Snacks.toggle({
   end,
 }):map("<leader>uk")
 
--- zq: the word under the cursor (e.g. just fixed with z=) becomes an Anki spelling card, via ~/modules/ankimcp/spell.py on hetzner.
+-- zq: the word under the cursor (e.g. just fixed with z=) becomes an Anki spelling card, via ankimcp's spell.py on hetzner.
 -- Offline, words wait in `pending` and go with the next zq that reaches hetzner.
 local pending = vim.fn.stdpath("state") .. "/anki-spelling.txt"
 local function to_anki(word)
-  vim.system({ "ssh", "-o", "ConnectTimeout=5", "hetzner", "python3", "modules/ankimcp/spell.py", word }, { text = true }, function(r)
+  vim.system({ "ssh", "-o", "ConnectTimeout=5", "hetzner", "python3 $(cat ~/.local/share/lifeos/owners/anki)/spell.py", word }, { text = true }, function(r)
     vim.schedule(function()
       if r.code == 255 then -- ssh's own failure: no connection
         vim.fn.writefile({ word }, pending, "a")
